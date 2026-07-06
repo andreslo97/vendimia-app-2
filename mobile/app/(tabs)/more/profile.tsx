@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -34,15 +34,23 @@ const fieldLabels: Record<string, string> = {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
-  const { profile, user, updateProfileDetails, updateProfileAvatar } = useAuth();
+  const { profile, user, updateProfileDetails, updateProfileAvatar, deactivateAccount } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneCountryCodes, setPhoneCountryCodes] = useState<PhoneCountryCode[]>([]);
   const [phoneCountryCode, setPhoneCountryCode] = useState("");
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [changeLogs, setChangeLogs] = useState<ProfileChangeLog[]>([]);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  const selectedCountry = phoneCountryCodes.find(
+    (country) => country.country_code === phoneCountryCode
+  );
 
   useEffect(() => {
     setFullName(profile?.full_name ?? "");
@@ -134,6 +142,28 @@ export default function ProfileScreen() {
     }
   };
 
+  const confirmAccountDeactivation = async () => {
+    if (deleteConfirmation.trim().toUpperCase() !== "ELIMINAR") return;
+
+    try {
+      setDeletingAccount(true);
+      await deactivateAccount();
+      setDeleteModalOpen(false);
+      Alert.alert(
+        "Cuenta desactivada",
+        "Tu acceso fue bloqueado y tu información quedó conservada para trazabilidad."
+      );
+      router.replace("/auth/login");
+    } catch (error) {
+      Alert.alert(
+        "Error",
+        error instanceof Error ? error.message : "No fue posible desactivar tu cuenta."
+      );
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.screen}>
       <ScrollView
@@ -173,16 +203,17 @@ export default function ProfileScreen() {
             <Ionicons name="mail" color={colors.gold} size={20} />
             <TextInput autoCapitalize="none" autoComplete="email" keyboardType="email-address" onChangeText={setEmail} placeholder="Correo" style={styles.input} value={email} />
           </View>
-          <View style={styles.countryCodes}>
-            {phoneCountryCodes.map((country) => {
-              const active = phoneCountryCode === country.country_code;
-              return (
-                <Pressable key={country.id} onPress={() => setPhoneCountryCode(country.country_code)} style={[styles.countryPill, active && styles.countryPillActive]}>
-                  <Text style={[styles.countryPillText, active && styles.countryPillTextActive]}>{country.country_name} {country.country_code}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <Pressable onPress={() => setCountryPickerOpen(true)} style={styles.countrySelector}>
+            <View style={styles.countrySelectorText}>
+              <Text style={styles.countrySelectorLabel}>Indicativo telefónico</Text>
+              <Text style={styles.countrySelectorValue}>
+                {selectedCountry
+                  ? `${selectedCountry.country_name}  ${selectedCountry.country_code}`
+                  : phoneCountryCode || "Seleccionar"}
+              </Text>
+            </View>
+            <Ionicons name="chevron-down" color={colors.gold} size={20} />
+          </Pressable>
           <View style={styles.inputWrap}>
             <Ionicons name="call" color={colors.gold} size={20} />
             <TextInput autoComplete="tel" keyboardType="phone-pad" onChangeText={setPhoneNumber} placeholder="Teléfono" style={styles.input} value={phoneNumber} />
@@ -210,7 +241,115 @@ export default function ProfileScreen() {
             <Text style={styles.emptyText}>Aún no hay cambios registrados.</Text>
           )}
         </View>
+
+        <View style={styles.dangerSection}>
+          <View style={styles.dangerHeader}>
+            <Ionicons name="warning-outline" color={colors.danger} size={22} />
+            <Text style={styles.dangerTitle}>Eliminar cuenta</Text>
+          </View>
+          <Text style={styles.dangerDescription}>
+            Se bloqueará tu acceso y se cerrarán tus sesiones. El perfil y la actividad se conservarán únicamente para trazabilidad.
+          </Text>
+          <Pressable onPress={() => setDeleteModalOpen(true)} style={styles.deleteButton}>
+            <Ionicons name="trash-outline" color={colors.danger} size={19} />
+            <Text style={styles.deleteButtonText}>Eliminar cuenta</Text>
+          </Pressable>
+        </View>
       </ScrollView>
+
+      <Modal
+        animationType="fade"
+        onRequestClose={() => setCountryPickerOpen(false)}
+        transparent
+        visible={countryPickerOpen}
+      >
+        <Pressable onPress={() => setCountryPickerOpen(false)} style={styles.modalBackdrop}>
+          <View style={styles.modalPanel}>
+            <Text style={styles.modalTitle}>Selecciona el indicativo</Text>
+            <ScrollView style={styles.modalList}>
+              {phoneCountryCodes.map((country) => {
+                const active = phoneCountryCode === country.country_code;
+                return (
+                  <Pressable
+                    key={country.id}
+                    onPress={() => {
+                      setPhoneCountryCode(country.country_code);
+                      setCountryPickerOpen(false);
+                    }}
+                    style={[styles.countryOption, active && styles.countryOptionActive]}
+                  >
+                    <Text style={styles.countryOptionName}>{country.country_name}</Text>
+                    <Text style={styles.countryOptionCode}>{country.country_code}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </Pressable>
+      </Modal>
+
+      <Modal
+        animationType="fade"
+        onRequestClose={() => {
+          if (!deletingAccount) setDeleteModalOpen(false);
+        }}
+        transparent
+        visible={deleteModalOpen}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.modalBackdrop}
+        >
+          <View style={styles.deleteModal}>
+            <View style={styles.deleteModalIcon}>
+              <Ionicons name="trash-outline" color={colors.danger} size={28} />
+            </View>
+            <Text style={styles.deleteModalTitle}>¿Eliminar tu cuenta?</Text>
+            <Text style={styles.deleteModalText}>
+              Esta acción bloqueará inmediatamente nuevos accesos. Para confirmar, escribe ELIMINAR.
+            </Text>
+            <TextInput
+              autoCapitalize="characters"
+              editable={!deletingAccount}
+              onChangeText={setDeleteConfirmation}
+              placeholder="ELIMINAR"
+              placeholderTextColor={colors.textSecondary}
+              style={styles.deleteInput}
+              value={deleteConfirmation}
+            />
+            <View style={styles.deleteModalActions}>
+              <Pressable
+                disabled={deletingAccount}
+                onPress={() => {
+                  setDeleteConfirmation("");
+                  setDeleteModalOpen(false);
+                }}
+                style={styles.cancelButton}
+              >
+                <Text style={styles.cancelButtonText}>Cancelar</Text>
+              </Pressable>
+              <Pressable
+                disabled={
+                  deletingAccount || deleteConfirmation.trim().toUpperCase() !== "ELIMINAR"
+                }
+                onPress={confirmAccountDeactivation}
+                style={[
+                  styles.confirmDeleteButton,
+                  (deletingAccount ||
+                    deleteConfirmation.trim().toUpperCase() !== "ELIMINAR") &&
+                    styles.buttonDisabled
+                ]}
+              >
+                {deletingAccount ? (
+                  <ActivityIndicator color={colors.text} />
+                ) : (
+                  <Text style={styles.confirmDeleteText}>Confirmar</Text>
+                )}
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -229,11 +368,10 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
   inputWrap: { minHeight: 54, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
   input: { flex: 1, minHeight: 54, color: colors.text, fontSize: 16, fontFamily: fonts.regular },
-  countryCodes: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  countryPill: { borderRadius: 999, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: colors.background },
-  countryPillActive: { backgroundColor: colors.gold, borderColor: colors.gold },
-  countryPillText: { color: colors.textSecondary, fontSize: 12, fontFamily: fonts.bold },
-  countryPillTextActive: { color: colors.background },
+  countrySelector: { minHeight: 58, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
+  countrySelectorText: { flex: 1, gap: 3 },
+  countrySelectorLabel: { color: colors.textSecondary, fontSize: 11, fontFamily: fonts.medium },
+  countrySelectorValue: { color: colors.text, fontSize: 15, fontFamily: fonts.bold },
   button: { minHeight: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold, marginTop: 4 },
   buttonSecondary: { minHeight: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.gold, marginTop: 4 },
   buttonPressed: { opacity: 0.88 },
@@ -245,5 +383,29 @@ const styles = StyleSheet.create({
   logBody: { flex: 1 },
   logTitle: { color: colors.text, fontSize: 14, fontFamily: fonts.bold },
   logDate: { color: colors.textSecondary, fontSize: 12, fontFamily: fonts.regular, marginTop: 2 },
-  emptyText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.regular }
+  emptyText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },
+  dangerSection: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: "rgba(239,68,68,0.45)", padding: 16, gap: 12 },
+  dangerHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
+  dangerTitle: { color: colors.danger, fontSize: 18, fontFamily: fonts.extraBold },
+  dangerDescription: { color: colors.textSecondary, fontSize: 13, lineHeight: 20, fontFamily: fonts.regular },
+  deleteButton: { minHeight: 50, borderRadius: 8, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  deleteButtonText: { color: colors.danger, fontSize: 14, fontFamily: fonts.bold },
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.72)", justifyContent: "center", padding: 22 },
+  modalPanel: { maxHeight: "70%", borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, padding: 15, gap: 10 },
+  modalTitle: { color: colors.text, fontSize: 19, fontFamily: fonts.extraBold },
+  modalList: { maxHeight: 420 },
+  countryOption: { minHeight: 50, borderRadius: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 13, borderBottomWidth: 1, borderBottomColor: colors.line },
+  countryOptionActive: { backgroundColor: colors.cardGray },
+  countryOptionName: { color: colors.text, fontSize: 14, fontFamily: fonts.bold },
+  countryOptionCode: { color: colors.gold, fontSize: 14, fontFamily: fonts.black },
+  deleteModal: { borderRadius: 8, borderWidth: 1, borderColor: "rgba(239,68,68,0.45)", backgroundColor: colors.cardDark, padding: 20, gap: 14 },
+  deleteModalIcon: { width: 52, height: 52, borderRadius: 26, alignSelf: "center", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(239,68,68,0.12)" },
+  deleteModalTitle: { color: colors.text, fontSize: 22, fontFamily: fonts.black, textAlign: "center" },
+  deleteModalText: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular, textAlign: "center" },
+  deleteInput: { minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.background, color: colors.text, paddingHorizontal: 14, fontSize: 16, fontFamily: fonts.bold, textAlign: "center" },
+  deleteModalActions: { flexDirection: "row", gap: 10 },
+  cancelButton: { flex: 1, minHeight: 50, borderRadius: 8, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  cancelButtonText: { color: colors.text, fontSize: 14, fontFamily: fonts.bold },
+  confirmDeleteButton: { flex: 1, minHeight: 50, borderRadius: 8, backgroundColor: colors.danger, alignItems: "center", justifyContent: "center" },
+  confirmDeleteText: { color: colors.text, fontSize: 14, fontFamily: fonts.black }
 });

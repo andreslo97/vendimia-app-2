@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -20,40 +20,82 @@ const getUrlParams = (url: string) => {
     code: queryParams.get("code") ?? hashParams.get("code"),
     accessToken: queryParams.get("access_token") ?? hashParams.get("access_token"),
     refreshToken: queryParams.get("refresh_token") ?? hashParams.get("refresh_token"),
-    type: queryParams.get("type") ?? hashParams.get("type")
+    type: queryParams.get("type") ?? hashParams.get("type"),
+    errorDescription: queryParams.get("error_description") ?? hashParams.get("error_description")
   };
 };
 
+const getPasswordUpdateErrorMessage = (error: unknown) => {
+  const message = error instanceof Error ? error.message.toLowerCase() : "";
+
+  if (message.includes("same password") || message.includes("different from the old password")) {
+    return "La nueva contraseña debe ser diferente a la contraseña anterior.";
+  }
+
+  if (
+    message.includes("password should") ||
+    message.includes("password must") ||
+    message.includes("weak password")
+  ) {
+    return "La contraseña no cumple los requisitos de seguridad. Usa al menos 8 caracteres y combina letras y números.";
+  }
+
+  if (
+    message.includes("expired") ||
+    message.includes("invalid") ||
+    message.includes("session") ||
+    message.includes("refresh token") ||
+    message.includes("auth session missing")
+  ) {
+    return "La sesión de recuperación venció. Crea una nueva solicitud.";
+  }
+
+  return "No pudimos actualizar la contraseña. Crea una nueva solicitud e intenta nuevamente.";
+};
+
 export default function ResetPasswordScreen() {
-  const { updatePassword } = useAuth();
+  const { updatePassword, signOut } = useAuth();
+  const processedUrlRef = useRef<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [recoverySessionReady, setRecoverySessionReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const hydrateRecoverySession = async (url: string | null) => {
+      if (url && processedUrlRef.current === url) return;
+      if (url) processedUrlRef.current = url;
+
       try {
-        if (!url) {
-          setReady(true);
-          return;
+        setErrorMessage(null);
+
+        if (url) {
+          const { code, accessToken, refreshToken, type, errorDescription } = getUrlParams(url);
+
+          if (errorDescription) throw new Error(errorDescription);
+
+          if (code) {
+            const { error } = await supabase.auth.exchangeCodeForSession(code);
+            if (error) throw error;
+          } else if (type === "recovery" && accessToken && refreshToken) {
+            const { error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken
+            });
+            if (error) throw error;
+          }
         }
 
-        const { code, accessToken, refreshToken, type } = getUrlParams(url);
+        const { data, error } = await supabase.auth.getUser();
+        if (error) throw error;
+        if (!data.user) throw new Error("Auth session missing");
 
-        if (code) {
-          const { error } = await supabase.auth.exchangeCodeForSession(code);
-          if (error) throw error;
-        } else if (type === "recovery" && accessToken && refreshToken) {
-          const { error } = await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken
-          });
-          if (error) throw error;
-        }
-      } catch {
-        setErrorMessage("El enlace no es válido o ya expiró. Solicita un nuevo correo de recuperación.");
+        setRecoverySessionReady(true);
+      } catch (error) {
+        setRecoverySessionReady(false);
+        setErrorMessage(getPasswordUpdateErrorMessage(error));
       } finally {
         setReady(true);
       }
@@ -69,8 +111,15 @@ export default function ResetPasswordScreen() {
   }, []);
 
   const onSubmit = async () => {
-    if (password.length < 6) {
-      setErrorMessage("La contraseña debe tener al menos 6 caracteres.");
+    if (!recoverySessionReady) {
+      const errorText = "La sesión de recuperación venció. Crea una nueva solicitud.";
+      setErrorMessage(errorText);
+      Alert.alert("Sesión no válida", errorText);
+      return;
+    }
+
+    if (password.length < 8) {
+      setErrorMessage("La contraseña debe tener al menos 8 caracteres.");
       return;
     }
 
@@ -82,15 +131,24 @@ export default function ResetPasswordScreen() {
     try {
       setErrorMessage(null);
       setSubmitting(true);
+
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      if (!data.user) throw new Error("Auth session missing");
+
       await updatePassword(password);
+      await signOut();
       Alert.alert("Contraseña actualizada", "Ya puedes iniciar sesión con tu nueva contraseña.", [
         {
           text: "Aceptar",
           onPress: () => router.replace("/auth/login")
         }
       ]);
-    } catch {
-      const errorText = "No pudimos actualizar la contraseña. Solicita un nuevo enlace e intenta nuevamente.";
+    } catch (error) {
+      console.warn("Password recovery update failed", {
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
+      const errorText = getPasswordUpdateErrorMessage(error);
       setErrorMessage(errorText);
       Alert.alert("Error", errorText);
     } finally {
@@ -121,12 +179,13 @@ export default function ResetPasswordScreen() {
             <View style={styles.loadingCard}>
               <ActivityIndicator color={colors.gold} />
             </View>
-          ) : (
+          ) : recoverySessionReady ? (
             <>
               <View style={styles.inputWrap}>
                 <Ionicons name="lock-closed" color={colors.gold} size={20} />
                 <TextInput
                   onChangeText={setPassword}
+                  autoComplete="new-password"
                   placeholder="Nueva contraseña"
                   placeholderTextColor={colors.textSecondary}
                   secureTextEntry
@@ -138,6 +197,7 @@ export default function ResetPasswordScreen() {
                 <Ionicons name="lock-closed" color={colors.gold} size={20} />
                 <TextInput
                   onChangeText={setConfirmPassword}
+                  autoComplete="new-password"
                   placeholder="Confirmar contraseña"
                   placeholderTextColor={colors.textSecondary}
                   secureTextEntry
@@ -152,6 +212,16 @@ export default function ResetPasswordScreen() {
                 {submitting ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Guardar contraseña</Text>}
               </Pressable>
             </>
+          ) : (
+            <View style={styles.invalidLinkCard}>
+              <Ionicons color={colors.gold} name="link-outline" size={28} />
+              <Text style={styles.invalidLinkText}>
+                {errorMessage ?? "La sesión no es válida. Crea una nueva solicitud."}
+              </Text>
+              <Pressable onPress={() => router.replace("/auth/forgot-password")} style={styles.button}>
+                <Text style={styles.buttonText}>Crear nueva solicitud</Text>
+              </Pressable>
+            </View>
           )}
         </View>
       </ScrollView>
@@ -218,6 +288,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardDark,
     alignItems: "center",
     justifyContent: "center"
+  },
+  invalidLinkCard: {
+    minHeight: 180,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.cardDark,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
+    gap: 16
+  },
+  invalidLinkText: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 21,
+    fontFamily: fonts.medium,
+    textAlign: "center"
   },
   inputWrap: {
     minHeight: 54,

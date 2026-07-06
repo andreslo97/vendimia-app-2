@@ -81,7 +81,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style="light" backgroundColor={colors.background} />
+        <StatusBar style="light" />
         <NotificationNavigation />
         <Stack
           screenOptions={{
