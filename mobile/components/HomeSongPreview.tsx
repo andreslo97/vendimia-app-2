@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { useEffect, useRef } from "react";
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, AppState, Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { HomeSongPreview as HomeSongPreviewData } from "@/services/homeService";
 import { colors } from "@/theme/colors";
@@ -37,6 +37,14 @@ export function HomeSongPreview({ song }: Props) {
       playsInSilentMode: true,
       shouldPlayInBackground: false
     }).catch(() => undefined);
+  }, [player]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") player.pause();
+    });
+
+    return () => subscription.remove();
   }, [player]);
 
   useEffect(() => {

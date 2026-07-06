@@ -44,6 +44,7 @@ const groups: { title: string; options: AdminOption[] }[] = [
   {
     title: "Sistema",
     options: [
+      { title: "Recuperar contraseñas", subtitle: "Verificar solicitudes y generar códigos temporales", icon: "key", route: "/(tabs)/more/admin/password-recovery" },
       { title: "Estado del sistema", subtitle: "Tokens, trabajos, eventos y pendientes", icon: "pulse", route: "/(tabs)/more/admin/system" }
     ]
   }

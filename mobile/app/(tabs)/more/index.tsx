@@ -10,6 +10,7 @@ import { ChurchGroupContactsHeader, getChurchGroupContactsHeader } from "@/servi
 import { ChurchLocationsHeader, getChurchLocationsHeader } from "@/services/churchLocationsService";
 import { getGivingAccount, GivingAccount } from "@/services/givingAccountService";
 import { getLeadershipScheduleHeader, LeadershipScheduleHeader } from "@/services/leadershipScheduleService";
+import { ChurchSocialLink, getChurchSocialLinks } from "@/services/socialLinksService";
 import { getWeeklySongsHeader, WeeklySongsHeader } from "@/services/weeklySongsService";
 import { colors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
@@ -24,6 +25,7 @@ export default function MoreScreen() {
   const [songsHeader, setSongsHeader] = useState<WeeklySongsHeader | null>(null);
   const [groupContactsHeader, setGroupContactsHeader] = useState<ChurchGroupContactsHeader | null>(null);
   const [givingAccount, setGivingAccount] = useState<GivingAccount | null>(null);
+  const [socialLinks, setSocialLinks] = useState<ChurchSocialLink[]>([]);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
@@ -32,6 +34,7 @@ export default function MoreScreen() {
     getWeeklySongsHeader().then(setSongsHeader).catch(() => setSongsHeader(null));
     getChurchGroupContactsHeader().then(setGroupContactsHeader).catch(() => setGroupContactsHeader(null));
     getGivingAccount().then(setGivingAccount).catch(() => setGivingAccount(null));
+    getChurchSocialLinks().then(setSocialLinks).catch(() => setSocialLinks([]));
   }, []);
 
   const closeSession = async () => {
@@ -64,6 +67,14 @@ export default function MoreScreen() {
       Alert.alert("Error", "No fue posible actualizar tu foto de perfil.");
     } finally {
       setUploadingAvatar(false);
+    }
+  };
+
+  const openSocialLink = async (link: ChurchSocialLink) => {
+    try {
+      await Linking.openURL(link.url);
+    } catch {
+      Alert.alert("Enlace no disponible", `No fue posible abrir ${link.label}.`);
     }
   };
 
@@ -213,6 +224,26 @@ export default function MoreScreen() {
         <Ionicons name="open-outline" color={colors.textSecondary} size={20} />
       </Pressable>
 
+      {socialLinks.length ? (
+        <View style={styles.socialRow}>
+          {socialLinks.map((link) => (
+            <Pressable
+              accessibilityLabel={`Abrir ${link.label}`}
+              key={link.id}
+              onPress={() => openSocialLink(link)}
+              style={({ pressed }) => [styles.socialButton, pressed && styles.socialButtonPressed]}
+            >
+              <Ionicons
+                color={colors.gold}
+                name={link.icon_name as keyof typeof Ionicons.glyphMap}
+                size={24}
+              />
+              <Text numberOfLines={1} style={styles.socialLabel}>{link.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
       <Pressable onPress={closeSession} style={styles.signOut}>
         <Ionicons name="log-out-outline" color={colors.background} size={20} />
         <Text style={styles.signOutText}>Cerrar sesión</Text>
@@ -235,6 +266,10 @@ const styles = StyleSheet.create({
   menuItem: { minHeight: 64, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   menuIcon: { width: 42, height: 42, borderRadius: 8, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
   menuTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
+  socialRow: { flexDirection: "row", gap: 10 },
+  socialButton: { flex: 1, minWidth: 0, minHeight: 62, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 6 },
+  socialButtonPressed: { opacity: 0.76 },
+  socialLabel: { width: "100%", color: colors.text, fontSize: 11, fontFamily: fonts.bold, textAlign: "center" },
   signOut: { minHeight: 52, borderRadius: 8, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   signOutText: { color: colors.background, fontSize: 16, fontFamily: fonts.extraBold }
 });

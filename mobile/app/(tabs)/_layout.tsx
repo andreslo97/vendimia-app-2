@@ -60,6 +60,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="more/admin/leadership-schedule" options={{ href: null }} />
       <Tabs.Screen name="more/admin/weekly-songs" options={{ href: null }} />
       <Tabs.Screen name="more/admin/group-contacts" options={{ href: null }} />
+      <Tabs.Screen name="more/admin/password-recovery" options={{ href: null }} />
       <Tabs.Screen name="more/admin/church" options={{ href: null }} />
       <Tabs.Screen name="more/admin/system" options={{ href: null }} />
       <Tabs.Screen name="more/appointments" options={{ href: null }} />

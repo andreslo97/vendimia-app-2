@@ -1,7 +1,7 @@
 import { Session, User } from "@supabase/supabase-js";
 import * as Linking from "expo-linking";
 import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from "react";
-import { AppState, Platform } from "react-native";
+import { AppState } from "react-native";
 
 import { registerPushToken } from "@/services/pushNotificationsService";
 import { normalizePhoneNumber, resolveEmailByPhone } from "@/services/phoneCountryService";
@@ -18,6 +18,7 @@ type Profile = {
   church_attendance_time: string | null;
   is_being_discipled: boolean | null;
   can_manage_appointments: boolean;
+  is_active: boolean;
 };
 
 type AuthContextValue = {
@@ -27,31 +28,21 @@ type AuthContextValue = {
   loading: boolean;
   signIn: (identifier: string, password: string, phoneCountryCode?: string) => Promise<void>;
   signUp: (fullName: string, email: string, password: string, phoneCountryCode: string, phoneNumber: string, avatarUri?: string) => Promise<void>;
-  resetPasswordForEmail: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
   updateProfileDetails: (fullName: string, email: string, phoneCountryCode: string, phoneNumber: string) => Promise<void>;
   updateOnboardingDetails: (churchAttendanceTime: string, isBeingDiscipled: boolean) => Promise<void>;
   updateProfileAvatar: (imageUri: string) => Promise<void>;
+  deactivateAccount: () => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const nativePasswordRecoveryRedirectUrl = "vendimiaapp://auth/reset-password";
-
 const isInvalidRefreshTokenError = (error: unknown) =>
   error instanceof Error &&
   (error.message.toLowerCase().includes("invalid refresh token") ||
     error.message.toLowerCase().includes("refresh token not found"));
-
-const getPasswordRecoveryRedirectUrl = () => {
-  if (Platform.OS === "web" && typeof window !== "undefined") {
-    return `${window.location.origin}/auth/reset-password`;
-  }
-
-  return nativePasswordRecoveryRedirectUrl;
-};
 
 const uploadProfileAvatar = async (userId: string, imageUri: string) => {
   const imageResponse = await fetch(imageUri);
@@ -85,7 +76,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,full_name,email,role,avatar_url,phone_country_code,phone_number,church_attendance_time,is_being_discipled,can_manage_appointments")
+      .select("id,full_name,email,role,avatar_url,phone_country_code,phone_number,church_attendance_time,is_being_discipled,can_manage_appointments,is_active")
       .eq("id", userId)
       .maybeSingle();
 
@@ -139,6 +130,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (!session?.user.id) return;
     registerPushToken(session.user.id).catch(() => undefined);
   }, [session?.user.id]);
+
+  useEffect(() => {
+    if (session?.user.id && profile?.is_active === false) {
+      clearInvalidSession().catch(() => undefined);
+    }
+  }, [profile?.is_active, session?.user.id]);
 
   useEffect(() => {
     if (!session?.user.id) return;
@@ -219,12 +216,6 @@ export function AuthProvider({ children }: PropsWithChildren) {
           })
           .catch(() => undefined);
       },
-      resetPasswordForEmail: async (email) => {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: getPasswordRecoveryRedirectUrl()
-        });
-        if (error) throw error;
-      },
       updatePassword: async (password) => {
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
@@ -290,6 +281,37 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
         if (updateError) throw updateError;
         await loadProfile(session.user.id);
+      },
+      deactivateAccount: async () => {
+        if (!session?.user.id) throw new Error("No active user session.");
+
+        const { data, error } = await supabase.functions.invoke<{ ok?: boolean; error?: string }>(
+          "deactivate-account",
+          { body: {} }
+        );
+
+        if (error) {
+          let message = error.message;
+          const context = (error as { context?: Response }).context;
+
+          if (context) {
+            try {
+              const response = (await context.json()) as { error?: string };
+              message = response.error ?? message;
+            } catch {
+              // Keep the original Functions error when the response is not JSON.
+            }
+          }
+
+          throw new Error(message);
+        }
+
+        if (data?.error) throw new Error(data.error);
+
+        await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+        await clearSupabasePersistedSession().catch(() => undefined);
+        setSession(null);
+        setProfile(null);
       },
       signOut: async () => {
         const { error } = await supabase.auth.signOut();
