@@ -98,10 +98,10 @@ export function HomeSongPreview({ song }: Props) {
       )}
 
       <View style={styles.content}>
-        <Text numberOfLines={1} style={styles.songLine}>
+        <View style={styles.songInfo}>
           <Text style={styles.title}>{song.title}</Text>
-          {song.artist ? <Text style={styles.artist}> · {song.artist}</Text> : null}
-        </Text>
+          {song.artist ? <Text style={styles.artist}>{song.artist}</Text> : null}
+        </View>
         <View style={styles.progressRow}>
           <View style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
@@ -116,14 +116,14 @@ export function HomeSongPreview({ song }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { minHeight: 76, borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 12, flexDirection: "row", alignItems: "center", gap: 11 },
+  card: { minHeight: 86, borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 12, flexDirection: "row", alignItems: "center", gap: 11 },
   playButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   cover: { width: 46, height: 46, borderRadius: 8 },
   coverFallback: { width: 46, height: 46, borderRadius: 8, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
   content: { flex: 1, gap: 9 },
-  songLine: { color: colors.text, fontSize: 15, fontFamily: fonts.regular },
-  title: { color: colors.text, fontFamily: fonts.extraBold },
-  artist: { color: colors.textSecondary, fontFamily: fonts.regular },
+  songInfo: { gap: 2 },
+  title: { color: colors.text, fontSize: 15, lineHeight: 19, fontFamily: fonts.extraBold },
+  artist: { color: colors.textSecondary, fontSize: 13, lineHeight: 17, fontFamily: fonts.regular },
   progressRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   progressTrack: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.cardGray, overflow: "hidden" },
   progressFill: { height: 3, borderRadius: 2, backgroundColor: colors.gold },

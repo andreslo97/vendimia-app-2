@@ -1,11 +1,19 @@
-import { useRef } from "react";
+import { forwardRef, useImperativeHandle, useRef } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
-import { WebView } from "react-native-webview";
+import { WebView, WebViewMessageEvent, WebViewNavigation } from "react-native-webview";
 
 import { colors } from "@/theme/colors";
 
 type WebContentViewerProps = {
   url: string;
+  onUrlChange?: (url: string) => void;
+  onNavigationStateChange?: (state: WebViewNavigation) => void;
+};
+
+export type WebContentViewerHandle = {
+  goBack: () => void;
+  goForward: () => void;
+  reload: () => void;
 };
 
 const hideEmbeddedBottomNavigationScript = `
@@ -85,18 +93,69 @@ const hideEmbeddedBottomNavigationScript = `
       subtree: true
     });
     window.setInterval(hideFixedBottomBars, 600);
+
+    var notifyUrl = function () {
+      if (window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({
+          type: "vendimia-url-change",
+          url: window.location.href
+        }));
+      }
+    };
+
+    var originalPushState = history.pushState;
+    var originalReplaceState = history.replaceState;
+
+    history.pushState = function () {
+      originalPushState.apply(this, arguments);
+      notifyUrl();
+    };
+
+    history.replaceState = function () {
+      originalReplaceState.apply(this, arguments);
+      notifyUrl();
+    };
+
+    window.addEventListener("popstate", notifyUrl);
+    window.addEventListener("hashchange", notifyUrl);
+    notifyUrl();
   })();
   true;
 `;
 
-export function WebContentViewer({ url }: WebContentViewerProps) {
+export const WebContentViewer = forwardRef<WebContentViewerHandle, WebContentViewerProps>(
+  function WebContentViewer({ url, onUrlChange, onNavigationStateChange }, ref) {
   const webViewRef = useRef<WebView>(null);
+
+  useImperativeHandle(ref, () => ({
+    goBack: () => webViewRef.current?.goBack(),
+    goForward: () => webViewRef.current?.goForward(),
+    reload: () => webViewRef.current?.reload()
+  }));
+
+  const handleNavigationStateChange = (navigationState: WebViewNavigation) => {
+    if (navigationState.url) onUrlChange?.(navigationState.url);
+    onNavigationStateChange?.(navigationState);
+  };
+
+  const handleMessage = (event: WebViewMessageEvent) => {
+    try {
+      const payload = JSON.parse(event.nativeEvent.data) as { type?: string; url?: string };
+      if (payload.type === "vendimia-url-change" && payload.url) {
+        onUrlChange?.(payload.url);
+      }
+    } catch {
+      // Ignore non-JSON messages from embedded pages.
+    }
+  };
 
   return (
     <WebView
       ref={webViewRef}
       injectedJavaScriptBeforeContentLoaded={hideEmbeddedBottomNavigationScript}
       injectedJavaScript={hideEmbeddedBottomNavigationScript}
+      onMessage={handleMessage}
+      onNavigationStateChange={handleNavigationStateChange}
       onLoadEnd={() => {
         webViewRef.current?.injectJavaScript(hideEmbeddedBottomNavigationScript);
       }}
@@ -111,7 +170,7 @@ export function WebContentViewer({ url }: WebContentViewerProps) {
       style={styles.viewer}
     />
   );
-}
+});
 
 const styles = StyleSheet.create({
   viewer: { flex: 1, backgroundColor: colors.background },

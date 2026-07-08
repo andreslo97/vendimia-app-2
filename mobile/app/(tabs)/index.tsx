@@ -4,21 +4,27 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, ImageBackground, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { HomeSongPreview } from "@/components/HomeSongPreview";
 import { getHomeData, HomeData } from "@/services/homeService";
+import { ChurchSocialLink, getChurchSocialLinks } from "@/services/socialLinksService";
 import { colors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
 import { runRefresh } from "@/utils/refresh";
-import { HomeSongPreview } from "@/components/HomeSongPreview";
 
 const vendimiaLogo = require("@/assets/vendimia-logo-orange.png");
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<HomeData | null>(null);
+  const [socialLinks, setSocialLinks] = useState<ChurchSocialLink[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const load = async () => setData(await getHomeData());
+  const load = async () => {
+    const [homeData, links] = await Promise.all([getHomeData(), getChurchSocialLinks()]);
+    setData(homeData);
+    setSocialLinks(links);
+  };
 
   useEffect(() => {
     load().finally(() => setLoading(false));
@@ -43,6 +49,10 @@ export default function HomeScreen() {
   const eventsSection = data?.sections.find((item) => item.section_key === "upcoming_events") ?? data?.sections.find((item) => item.section_key === "next_event");
   const openMaps = async (url?: string | null) => {
     if (!url) return;
+    await Linking.openURL(url);
+  };
+
+  const openSocialLink = async (url: string) => {
     await Linking.openURL(url);
   };
 
@@ -169,6 +179,20 @@ export default function HomeScreen() {
           {data.dailyWord.reflection ? <Text style={styles.body}>{data.dailyWord.reflection}</Text> : null}
         </View>
       ) : null}
+
+      {socialLinks.length ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Redes sociales</Text>
+          <View style={styles.socialRow}>
+            {socialLinks.map((link) => (
+              <Pressable key={link.id} onPress={() => openSocialLink(link.url)} style={styles.socialButton}>
+                <Ionicons name={link.icon_name as keyof typeof Ionicons.glyphMap} color={colors.gold} size={22} />
+                <Text numberOfLines={1} style={styles.socialText}>{link.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
@@ -218,5 +242,19 @@ const styles = StyleSheet.create({
   wordCard: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 10 },
   quote: { color: colors.text, fontSize: 17, fontFamily: fonts.semiBold, lineHeight: 25 },
   reference: { fontSize: 13, fontFamily: fonts.bold },
-  body: { color: colors.textSecondary, fontSize: 14, lineHeight: 21 }
+  body: { color: colors.textSecondary, fontSize: 14, lineHeight: 21 },
+  socialRow: { flexDirection: "row", gap: 10 },
+  socialButton: {
+    flex: 1,
+    minHeight: 64,
+    borderRadius: 16,
+    backgroundColor: colors.cardDark,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 8
+  },
+  socialText: { color: colors.text, fontSize: 11, fontFamily: fonts.bold, maxWidth: "100%" }
 });
