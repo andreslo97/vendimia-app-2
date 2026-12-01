@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -8,6 +8,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  ScrollViewInstance,
   StyleSheet,
   Switch,
   Text,
@@ -25,7 +26,8 @@ import {
   saveAdminWeeklySongsHeader,
   setAdminWeeklySongActive
 } from "@/services/adminService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 const emptyHeader = (): Omit<AdminWeeklySongsHeader, "id"> => ({
@@ -37,8 +39,10 @@ const emptyHeader = (): Omit<AdminWeeklySongsHeader, "id"> => ({
 });
 
 export default function AdminWeeklySongsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const { profile } = useAuth();
   const [header, setHeader] = useState<Omit<AdminWeeklySongsHeader, "id"> & { id?: number }>(emptyHeader());
   const [songs, setSongs] = useState<AdminWeeklySong[]>([]);
@@ -201,7 +205,7 @@ export default function AdminWeeklySongsScreen() {
             />
           </View>
           <Pressable disabled={savingHeader} onPress={saveHeader} style={[styles.button, savingHeader && styles.disabled]}>
-            {savingHeader ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Guardar información</Text>}
+            {savingHeader ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Guardar información</Text>}
           </Pressable>
         </View>
 
@@ -265,7 +269,7 @@ export default function AdminWeeklySongsScreen() {
             />
           </View>
           <Pressable disabled={savingSong} onPress={saveSong} style={[styles.button, savingSong && styles.disabled]}>
-            {savingSong ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Guardar canción</Text>}
+            {savingSong ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Guardar canción</Text>}
           </Pressable>
           <Pressable onPress={resetSongForm} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>Cancelar edición</Text>
@@ -314,28 +318,28 @@ export default function AdminWeeklySongsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 28, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  section: { padding: 16, gap: 12, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  section: { padding: 16, gap: 12, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
   helperText: { color: colors.textSecondary, fontSize: 12, lineHeight: 18, fontFamily: fonts.regular },
-  input: { minHeight: 50, borderRadius: 8, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 13, fontFamily: fonts.regular },
+  input: { minHeight: 50, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, color: colors.text, paddingHorizontal: 13, fontFamily: fonts.regular },
   smallArea: { minHeight: 76, paddingTop: 13 },
   mediumArea: { minHeight: 100, paddingTop: 13 },
   row: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
   setting: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   settingText: { color: colors.text, fontFamily: fonts.semiBold },
-  button: { minHeight: 52, borderRadius: 8, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 52, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.6 },
-  buttonText: { color: colors.background, fontFamily: fonts.extraBold },
-  secondaryButton: { minHeight: 46, borderRadius: 8, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  buttonText: { color: "#FFFFFF", fontFamily: fonts.extraBold },
+  secondaryButton: { minHeight: 46, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
   secondaryText: { color: colors.textSecondary, fontFamily: fonts.bold },
   songItem: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12, gap: 10 },
   inactive: { opacity: 0.68 },
@@ -345,7 +349,7 @@ const styles = StyleSheet.create({
   songText: { flex: 1, gap: 3 },
   songTitle: { color: colors.text, fontSize: 15, fontFamily: fonts.bold },
   songMeta: { color: colors.textSecondary, fontSize: 11, fontFamily: fonts.regular },
-  stateButton: { minHeight: 38, borderRadius: 8, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  stateButton: { minHeight: 38, borderRadius: 18, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   removeButton: { borderColor: "rgba(255,90,90,0.35)" },
   restoreButton: { borderColor: colors.gold },
   stateButtonText: { fontSize: 12, fontFamily: fonts.bold }

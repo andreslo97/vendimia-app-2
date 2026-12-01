@@ -31,6 +31,7 @@ export type AdminHomeContent = {
     app_label: string | null;
     title: string | null;
     subtitle: string | null;
+    image_url: string | null;
   } | null;
   banner: {
     id: number;
@@ -46,6 +47,7 @@ export type AdminHomeContent = {
     verse: string | null;
     reference: string | null;
     reflection: string | null;
+    image_url: string | null;
   } | null;
 };
 
@@ -198,20 +200,28 @@ export const updateAdminUserPermissions = async (
 };
 
 export const getAdminHomeContent = async (): Promise<AdminHomeContent> => {
-  const [header, banner, dailyWord] = await Promise.all([
-    supabase.from("home_header").select("id,app_label,title,subtitle").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  const [headerCurrent, banner, dailyWordCurrent] = await Promise.all([
+    supabase.from("home_header").select("id,app_label,title,subtitle,image_url").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("home_banners").select("id,title,subtitle,button_text,button_route,badge_text,image_url").order("sort_order", { ascending: true }).limit(1).maybeSingle(),
-    supabase.from("daily_words").select("id,verse,reference,reflection").order("created_at", { ascending: false }).limit(1).maybeSingle()
+    supabase.from("daily_words").select("id,verse,reference,reflection,image_url").order("created_at", { ascending: false }).limit(1).maybeSingle()
   ]);
+
+  const header = headerCurrent.error
+    ? await supabase.from("home_header").select("id,app_label,title,subtitle").order("created_at", { ascending: false }).limit(1).maybeSingle()
+    : headerCurrent;
+
+  const dailyWord = dailyWordCurrent.error
+    ? await supabase.from("daily_words").select("id,verse,reference,reflection").order("created_at", { ascending: false }).limit(1).maybeSingle()
+    : dailyWordCurrent;
 
   if (header.error) throw header.error;
   if (banner.error) throw banner.error;
   if (dailyWord.error) throw dailyWord.error;
 
   return {
-    header: header.data,
+    header: header.data ? { ...header.data, image_url: "image_url" in header.data ? header.data.image_url as string | null : null } : null,
     banner: banner.data,
-    dailyWord: dailyWord.data
+    dailyWord: dailyWord.data ? { ...dailyWord.data, image_url: "image_url" in dailyWord.data ? dailyWord.data.image_url as string | null : null } : null
   };
 };
 

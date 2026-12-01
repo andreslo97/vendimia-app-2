@@ -1,15 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getLeadershipScheduleData, LeadershipScheduleData } from "@/services/leadershipScheduleService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { runRefresh } from "@/utils/refresh";
 import { fonts } from "@/theme/fonts";
 
 export default function LeadershipScheduleScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<LeadershipScheduleData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -54,7 +57,7 @@ export default function LeadershipScheduleScreen() {
             </View>
             {data.header.side_label ? (
               <View style={styles.dateChip}>
-                <Ionicons name="calendar" color={colors.background} size={16} />
+                <Ionicons name="calendar" color="#FFFFFF" size={16} />
                 <Text style={styles.dateText}>{data.header.side_label}</Text>
               </View>
             ) : null}
@@ -81,23 +84,23 @@ export default function LeadershipScheduleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   wrapper: { gap: 16 },
-  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 14 },
+  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 14 },
   headerCopy: { gap: 5 },
   kicker: { color: colors.gold, fontSize: 13, fontFamily: fonts.bold },
   title: { color: colors.text, fontSize: 32, lineHeight: 36, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: fonts.medium },
   dateChip: { alignSelf: "flex-start", minHeight: 34, borderRadius: 999, backgroundColor: colors.gold, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 7 },
-  dateText: { color: colors.background, fontSize: 13, fontFamily: fonts.black },
+  dateText: { color: "#FFFFFF", fontSize: 13, fontFamily: fonts.black },
   list: { gap: 12 },
-  itemCard: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 14, flexDirection: "row", gap: 12 },
+  itemCard: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 14, flexDirection: "row", gap: 12 },
   itemNumber: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
-  itemNumberText: { color: colors.background, fontSize: 14, fontFamily: fonts.black },
+  itemNumberText: { color: "#FFFFFF", fontSize: 14, fontFamily: fonts.black },
   itemCopy: { flex: 1, gap: 3 },
   itemTitle: { color: colors.text, fontSize: 18, lineHeight: 22, fontFamily: fonts.extraBold },
   itemDescription: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.medium }

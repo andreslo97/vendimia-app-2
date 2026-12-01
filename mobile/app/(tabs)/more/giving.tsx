@@ -1,16 +1,19 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Alert, Image, RefreshControl, ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getGivingAccount, GivingAccount } from "@/services/givingAccountService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 import { runRefresh } from "@/utils/refresh";
 
 export default function GivingScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const [account, setAccount] = useState<GivingAccount | null>(null);
   const [loading, setLoading] = useState(true);
@@ -84,7 +87,7 @@ export default function GivingScreen() {
                   <View style={styles.copyRow}>
                     <Text style={styles.value}>{account.account_number}</Text>
                     <Pressable accessibilityLabel="Copiar número de cuenta" onPress={copyAccountNumber} style={styles.copyButton}>
-                      <Ionicons name="copy" color={colors.background} size={17} />
+                      <Ionicons name="copy" color="#FFFFFF" size={17} />
                       <Text style={styles.copyText}>Copiar</Text>
                     </Pressable>
                   </View>
@@ -105,23 +108,23 @@ export default function GivingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 6 },
+  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 6 },
   title: { color: colors.gold, fontSize: 31, lineHeight: 36, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: fonts.medium },
-  card: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 18 },
+  card: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 18 },
   qrWrap: { borderRadius: 18, backgroundColor: colors.text, padding: 14, alignItems: "center", justifyContent: "center" },
-  qrImage: { width: "100%", aspectRatio: 1, borderRadius: 12 },
-  qrPlaceholder: { aspectRatio: 1, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
+  qrImage: { width: "100%", aspectRatio: 1, borderRadius: 16 },
+  qrPlaceholder: { aspectRatio: 1, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   infoList: { gap: 10 },
-  infoRow: { borderRadius: 12, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 4 },
+  infoRow: { borderRadius: 16, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, padding: 14, gap: 4 },
   label: { color: colors.gold, fontSize: 12, fontFamily: fonts.bold },
   value: { flex: 1, color: colors.text, fontSize: 19, lineHeight: 24, fontFamily: fonts.extraBold },
   copyRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   copyButton: { minHeight: 36, borderRadius: 10, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 12 },
-  copyText: { color: colors.background, fontSize: 12, fontFamily: fonts.extraBold }
+  copyText: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.extraBold }
 });

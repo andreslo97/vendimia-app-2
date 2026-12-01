@@ -1,15 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChurchLocationsData, getChurchLocationsData } from "@/services/churchLocationsService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { runRefresh } from "@/utils/refresh";
 import { fonts } from "@/theme/fonts";
 
 export default function ChurchLocationsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<ChurchLocationsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -63,7 +66,7 @@ export default function ChurchLocationsScreen() {
             <Pressable key={location.id} disabled={!location.maps_url} onPress={() => openMaps(location.maps_url)} style={styles.card}>
               <View style={styles.cardTop}>
                 <View style={styles.iconBubble}>
-                  <Ionicons name="location" color={colors.background} size={22} />
+                  <Ionicons name="location" color="#FFFFFF" size={22} />
                 </View>
                 <View style={styles.cardTitleWrap}>
                   {location.name ? <Text style={styles.cardTitle}>{location.name}</Text> : null}
@@ -96,19 +99,19 @@ export default function ChurchLocationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 5 },
+  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 5 },
   kicker: { color: colors.gold, fontSize: 13, fontFamily: fonts.bold },
   title: { color: colors.text, fontSize: 32, lineHeight: 36, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: fonts.medium },
   list: { gap: 12 },
-  card: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 14 },
+  card: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 14 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  iconBubble: { width: 42, height: 42, borderRadius: 12, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  iconBubble: { width: 42, height: 42, borderRadius: 16, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   cardTitleWrap: { flex: 1 },
   cardTitle: { color: colors.text, fontSize: 19, lineHeight: 23, fontFamily: fonts.extraBold },
   city: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, fontFamily: fonts.medium, marginTop: 2 },

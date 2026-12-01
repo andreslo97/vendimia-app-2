@@ -1,15 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { getPhoneCountryCodes, normalizePhoneNumber, PhoneCountryCode } from "@/services/phoneCountryService";
 import { supabase } from "@/services/supabase";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
+import { ThemePreference, useTheme } from "@/theme/theme";
 import { formatColombiaDateTime } from "@/utils/colombiaDateTime";
 
 const normalizeFullName = (value: string) => value.trim().replace(/\s+/g, " ");
@@ -34,6 +35,8 @@ const fieldLabels: Record<string, string> = {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const { colors, preference, setPreference } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { profile, user, updateProfileDetails, updateProfileAvatar, deactivateAccount } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -191,6 +194,33 @@ export default function ProfileScreen() {
           </Pressable>
           <Text style={styles.title}>Perfil y cuenta</Text>
           <Text style={styles.subtitle}>Actualiza tu información personal y credenciales de acceso.</Text>
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.appearanceHeader}>
+            <View style={[styles.appearanceIcon, { backgroundColor: colors.orangeSoft }]}>
+              <Ionicons name={preference === "dark" ? "moon" : "sunny"} color={colors.gold} size={20} />
+            </View>
+            <View style={styles.appearanceCopy}>
+              <Text style={styles.sectionTitle}>Apariencia</Text>
+              <Text style={[styles.appearanceDescription, { color: colors.textSecondary }]}>Elige cómo quieres ver VendimiaApp.</Text>
+            </View>
+          </View>
+          <View style={[styles.themeSelector, { backgroundColor: colors.background }]}>
+            {([
+              ["system", "Sistema", "phone-portrait-outline"],
+              ["light", "Claro", "sunny-outline"],
+              ["dark", "Oscuro", "moon-outline"]
+            ] as [ThemePreference, string, keyof typeof Ionicons.glyphMap][]).map(([value, label, icon]) => {
+              const active = preference === value;
+              return (
+                <Pressable key={value} onPress={() => setPreference(value)} style={[styles.themeOption, active && { backgroundColor: colors.gold }]}>
+                  <Ionicons name={icon} color={active ? "#FFFFFF" : colors.textSecondary} size={18} />
+                  <Text style={[styles.themeOptionText, { color: active ? "#FFFFFF" : colors.textSecondary }]}>{label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
 
         <View style={styles.section}>
@@ -354,32 +384,39 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold },
   header: { alignItems: "center", gap: 8, paddingVertical: 8 },
-  avatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  appearanceHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
+  appearanceIcon: { width: 42, height: 42, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  appearanceCopy: { flex: 1, gap: 2 },
+  appearanceDescription: { fontSize: 12, lineHeight: 17, fontFamily: fonts.regular },
+  themeSelector: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
+  themeOption: { flex: 1, minHeight: 44, borderRadius: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 5 },
+  themeOptionText: { fontSize: 11, fontFamily: fonts.bold },
+  avatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.cardDark, borderWidth: 3, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
   avatarImage: { width: 92, height: 92, borderRadius: 46 },
   avatarBadge: { position: "absolute", right: 2, bottom: 2, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.background },
   title: { color: colors.text, fontSize: 28, fontFamily: fonts.black, textAlign: "center" },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular, textAlign: "center" },
-  section: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 12 },
+  section: { borderRadius: 23, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 16, gap: 12 },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
-  inputWrap: { minHeight: 54, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
+  inputWrap: { minHeight: 54, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
   input: { flex: 1, minHeight: 54, color: colors.text, fontSize: 16, fontFamily: fonts.regular },
   countrySelector: { minHeight: 58, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
   countrySelectorText: { flex: 1, gap: 3 },
   countrySelectorLabel: { color: colors.textSecondary, fontSize: 11, fontFamily: fonts.medium },
   countrySelectorValue: { color: colors.text, fontSize: 15, fontFamily: fonts.bold },
-  button: { minHeight: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold, marginTop: 4 },
+  button: { minHeight: 54, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold, marginTop: 4 },
   buttonSecondary: { minHeight: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.gold, marginTop: 4 },
   buttonPressed: { opacity: 0.88 },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: colors.background, fontSize: 15, fontFamily: fonts.black },
+  buttonText: { color: "#FFFFFF", fontSize: 15, fontFamily: fonts.black },
   buttonSecondaryText: { color: colors.gold, fontSize: 15, fontFamily: fonts.black },
   logItem: { flexDirection: "row", alignItems: "center", gap: 10, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 },
-  logIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
+  logIcon: { width: 38, height: 38, borderRadius: 14, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" },
   logBody: { flex: 1 },
   logTitle: { color: colors.text, fontSize: 14, fontFamily: fonts.bold },
   logDate: { color: colors.textSecondary, fontSize: 12, fontFamily: fonts.regular, marginTop: 2 },

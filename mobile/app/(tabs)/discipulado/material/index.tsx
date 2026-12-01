@@ -1,17 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { DiscipleshipMaterial, getDiscipleshipMaterials } from "@/services/discipleshipService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { runRefresh } from "@/utils/refresh";
 
 const canViewLeadershipMaterial = (role?: string | null) => role === "lider" || role === "super_admin";
 
 export default function MaterialScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { loading: authLoading, profile } = useAuth();
   const [materials, setMaterials] = useState<DiscipleshipMaterial[]>([]);
@@ -60,7 +63,7 @@ export default function MaterialScreen() {
             style={styles.card}
           >
             <View style={styles.iconBubble}>
-              <Ionicons name="document-text" color={colors.background} size={24} />
+              <Ionicons name="document-text" color="#FFFFFF" size={24} />
             </View>
             <View style={styles.flex}>
               {material.title ? <Text style={styles.title}>{material.title}</Text> : null}
@@ -82,17 +85,17 @@ export default function MaterialScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 14 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  card: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 14, flexDirection: "row", alignItems: "center" },
-  iconBubble: { width: 46, height: 46, borderRadius: 8, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  card: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 14, flexDirection: "row", alignItems: "center" },
+  iconBubble: { width: 46, height: 46, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
   title: { color: colors.text, fontSize: 17, fontWeight: "800" },
   body: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 4 },
-  restrictedCard: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 20, gap: 10, alignItems: "center" },
+  restrictedCard: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 20, gap: 10, alignItems: "center" },
   restrictedIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center", marginBottom: 4 },
   restrictedTitle: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: "800", textAlign: "center" },
   restrictedBody: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, textAlign: "center" }

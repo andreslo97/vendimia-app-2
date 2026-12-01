@@ -1,18 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PdfViewer } from "@/components/PdfViewer";
 import { useAuth } from "@/hooks/use-auth";
 import { DiscipleshipMaterial, getDiscipleshipMaterialById, getMaterialSignedUrl } from "@/services/discipleshipService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 
 const canViewMaterial = (role: string | null | undefined, allowedRole: string) =>
   role === "super_admin" || role === allowedRole;
 
 export default function MaterialViewerScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { loading: authLoading, profile } = useAuth();
@@ -84,11 +87,11 @@ export default function MaterialViewerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   header: { paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 10, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.cardDark },
-  iconButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray },
+  iconButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray },
   titleWrap: { flex: 1 },
   title: { color: colors.text, fontSize: 16, fontWeight: "800" }
 });

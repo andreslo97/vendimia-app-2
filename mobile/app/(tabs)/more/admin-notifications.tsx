@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/services/supabase";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 import { runRefresh } from "@/utils/refresh";
 
@@ -93,6 +94,8 @@ const formatPushDiagnostics = (diagnostics?: PushDiagnostics) => {
 };
 
 export default function AdminNotificationsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { profile } = useAuth();
   const [title, setTitle] = useState("");
@@ -239,7 +242,7 @@ export default function AdminNotificationsScreen() {
         </View>
 
         <Pressable disabled={sending} onPress={sendNotification} style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, sending && styles.buttonDisabled]}>
-          {sending ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Enviar notificación</Text>}
+          {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Enviar notificación</Text>}
         </Pressable>
       </View>
 
@@ -290,28 +293,28 @@ export default function AdminNotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 30, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  section: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 12 },
+  section: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 12 },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
   sectionDescription: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, fontFamily: fonts.regular },
-  input: { minHeight: 52, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, color: colors.text, paddingHorizontal: 14, fontFamily: fonts.regular },
+  input: { minHeight: 52, borderRadius: 16, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.background, color: colors.text, paddingHorizontal: 14, fontFamily: fonts.regular },
   textArea: { minHeight: 110, paddingTop: 14 },
   roles: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  rolePill: { borderRadius: 999, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12, paddingVertical: 8 },
+  rolePill: { borderRadius: 999, borderWidth: 1, borderColor: colors.gold, paddingHorizontal: 12, paddingVertical: 8 },
   rolePillActive: { backgroundColor: colors.gold, borderColor: colors.gold },
   roleText: { color: colors.textSecondary, fontSize: 12, fontFamily: fonts.bold },
-  roleTextActive: { color: colors.background },
+  roleTextActive: { color: "#FFFFFF" },
   button: { minHeight: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold },
   buttonPressed: { opacity: 0.88 },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: colors.background, fontSize: 15, fontFamily: fonts.black },
+  buttonText: { color: "#FFFFFF", fontSize: 15, fontFamily: fonts.black },
   masterItem: { minHeight: 58, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12, flexDirection: "row", alignItems: "center", gap: 12 },
   masterContent: { flex: 1, gap: 3 },
   masterName: { color: colors.text, fontSize: 14, fontFamily: fonts.bold },

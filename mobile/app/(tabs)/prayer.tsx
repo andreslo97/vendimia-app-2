@@ -1,16 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { createPrayerRequest, getPrayerData, markPrayerRequestAnswered, PrayerData, PrayerRequestItem, togglePrayerLike } from "@/services/prayerService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { fonts } from "@/theme/fonts";
+import { useTheme } from "@/theme/theme";
 import { formatColombiaDate } from "@/utils/colombiaDateTime";
 import { runRefresh } from "@/utils/refresh";
 
 export default function PrayerScreen() {
   const insets = useSafeAreaInsets();
+  const { colors, resolvedTheme } = useTheme();
+  const styles = useMemo(() => createStyles(colors, resolvedTheme), [colors, resolvedTheme]);
   const { user } = useAuth();
   const [data, setData] = useState<PrayerData | null>(null);
   const [body, setBody] = useState("");
@@ -108,14 +112,11 @@ export default function PrayerScreen() {
         refreshControl={<RefreshControl colors={[colors.gold]} progressBackgroundColor={colors.cardDark} refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
         style={styles.screen}
       >
-      {data?.content ? (
-        <View style={styles.header}>
-          {data.content.title ? <Text style={styles.title}>{data.content.title}</Text> : null}
-          {data.content.subtitle ? <Text style={styles.subtitle}>{data.content.subtitle}</Text> : null}
-        </View>
-      ) : null}
+      <View style={styles.topBar}><Text style={styles.topBarTitle}>Oración</Text><View style={styles.topIcon}><Ionicons name="flame-outline" color={colors.gold} size={22} /></View></View>
+      <View style={styles.hero}><View style={styles.heroOrb} /><Ionicons name="heart-outline" color="#FFFFFF" size={38} /><Text style={styles.heroTitle}>{data?.content?.title || "Oramos contigo"}</Text><Text style={styles.heroSubtitle}>{data?.content?.subtitle || "Comparte tu petición y acompaña a otros en oración."}</Text><Ionicons name="people-outline" color="rgba(255,255,255,0.22)" size={145} style={styles.heroArt} /></View>
 
       <View style={styles.formCard}>
+        <View style={styles.formHeading}><View style={styles.formIcon}><Ionicons name="create-outline" color={colors.gold} size={21} /></View><Text style={styles.formTitle}>Nueva petición</Text></View>
         <TextInput
           multiline
           onChangeText={setBody}
@@ -127,7 +128,7 @@ export default function PrayerScreen() {
         />
         {data?.content?.button_text ? (
           <Pressable disabled={submitting || !body.trim()} onPress={submit} style={[styles.submitButton, (!body.trim() || submitting) && styles.disabledButton]}>
-            {submitting ? <ActivityIndicator color={colors.background} /> : <Text style={styles.submitText}>{data.content.button_text}</Text>}
+            {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{data.content.button_text}</Text>}
           </Pressable>
         ) : null}
       </View>
@@ -167,27 +168,28 @@ export default function PrayerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors, mode: "light" | "dark") => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
-  content: { paddingHorizontal: 20, gap: 14 },
-  header: { gap: 6 },
+  content: { paddingHorizontal: 18, gap: 16 },
+  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" }, topBarTitle: { color: colors.text, fontSize: 25, fontFamily: fonts.black }, topIcon: { width: 45, height: 45, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  hero: { minHeight: 180, marginHorizontal: -18, backgroundColor: mode === "dark" ? "#9C3714" : "#FF6512", paddingHorizontal: 24, paddingVertical: 24, overflow: "hidden" }, heroOrb: { position: "absolute", width: 340, height: 190, borderRadius: 170, backgroundColor: mode === "dark" ? "#CB541B" : "#FFAA35", right: -120, bottom: -95 }, heroTitle: { color: "#FFFFFF", fontSize: 29, fontFamily: fonts.black, marginTop: 6 }, heroSubtitle: { color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 20, fontFamily: fonts.medium, maxWidth: "72%", marginTop: 3 }, heroArt: { position: "absolute", right: 12, bottom: -35 },
   title: { color: colors.text, fontSize: 31, fontWeight: "900" },
   subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 22 },
-  formCard: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 12 },
-  textArea: { minHeight: 112, color: colors.text, fontSize: 15, lineHeight: 22 },
-  submitButton: { minHeight: 48, borderRadius: 8, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  formCard: { borderRadius: 24, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 15, gap: 12 }, formHeading: { flexDirection: "row", alignItems: "center", gap: 10 }, formIcon: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeSoft }, formTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.extraBold },
+  textArea: { minHeight: 112, color: colors.text, fontSize: 15, lineHeight: 22, backgroundColor: colors.background, borderRadius: 17, borderWidth: 1, borderColor: colors.line, padding: 13 },
+  submitButton: { minHeight: 50, borderRadius: 16, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   disabledButton: { opacity: 0.55 },
-  submitText: { color: colors.background, fontSize: 15, fontWeight: "800" },
-  requestCard: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 14 },
+  submitText: { color: "#FFFFFF", fontSize: 15, fontFamily: fonts.extraBold },
+  requestCard: { borderRadius: 23, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 18, gap: 14 },
   body: { color: colors.text, fontSize: 16, lineHeight: 23 },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   date: { color: colors.textSecondary, fontSize: 12 },
   likeButton: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36 },
   likeText: { color: colors.textSecondary, fontSize: 13, fontWeight: "700" },
   likeTextActive: { color: colors.gold },
-  answeredButton: { minHeight: 42, borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12 },
+  answeredButton: { minHeight: 42, borderRadius: 14, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.orangeSoft, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12 },
   answeredText: { color: colors.gold, fontSize: 13, fontWeight: "800", textAlign: "center" },
-  emptyCard: { borderRadius: 8, borderWidth: 1, borderColor: colors.line, padding: 18, backgroundColor: colors.cardDark },
+  emptyCard: { borderRadius: 23, borderWidth: 1.5, borderColor: colors.gold, padding: 22, backgroundColor: colors.cardDark },
   emptyText: { color: colors.textSecondary, fontSize: 14, lineHeight: 21 }
 });

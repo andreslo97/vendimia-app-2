@@ -1,10 +1,12 @@
+import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 type AdminOption = {
@@ -51,6 +53,8 @@ const groups: { title: string; options: AdminOption[] }[] = [
 ];
 
 export default function AdminHubScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { profile } = useAuth();
 
@@ -95,18 +99,18 @@ export default function AdminHubScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   restricted: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", gap: 12 },
   content: { paddingHorizontal: 20, gap: 20 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 30, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
   group: { gap: 10 },
   groupTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
-  option: { minHeight: 72, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
-  iconWrap: { width: 44, height: 44, borderRadius: 8, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
+  option: { minHeight: 72, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
+  iconWrap: { width: 44, height: 44, borderRadius: 18, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
   optionText: { flex: 1, gap: 3 },
   optionTitle: { color: colors.text, fontSize: 15, fontFamily: fonts.bold },
   optionSubtitle: { color: colors.textSecondary, fontSize: 12, lineHeight: 17, fontFamily: fonts.regular }

@@ -1,17 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChurchInfo, getChurchInfo } from "@/services/churchInfoService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { runRefresh } from "@/utils/refresh";
 import { fonts } from "@/theme/fonts";
 
 const vendimiaLogo = require("@/assets/vendimia-logo-orange.png");
 
 export default function ChurchInfoScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const [info, setInfo] = useState<ChurchInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,13 +69,15 @@ export default function ChurchInfoScreen() {
 }
 
 function InfoSection({ title, body, icon }: { title: string | null; body: string | null; icon: keyof typeof Ionicons.glyphMap }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   if (!title && !body) return null;
 
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
         <View style={styles.iconBubble}>
-          <Ionicons name={icon} color={colors.background} size={22} />
+          <Ionicons name={icon} color="#FFFFFF" size={22} />
         </View>
         {title ? <Text style={styles.sectionTitle}>{title}</Text> : null}
       </View>
@@ -81,19 +86,19 @@ function InfoSection({ title, body, icon }: { title: string | null; body: string
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { alignItems: "center", gap: 6, marginBottom: 4 },
   logoMark: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   logoImage: { width: 58, height: 58, resizeMode: "cover" },
   title: { color: colors.text, fontSize: 31, fontFamily: fonts.black, textAlign: "center" },
   subtitle: { color: colors.textSecondary, fontSize: 15, fontFamily: fonts.regular, textAlign: "center", lineHeight: 21 },
-  card: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 12 },
+  card: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 12 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  iconBubble: { width: 42, height: 42, borderRadius: 12, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  iconBubble: { width: 42, height: 42, borderRadius: 16, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   sectionTitle: { color: colors.text, fontSize: 20, fontFamily: fonts.extraBold, flex: 1 },
   body: { color: colors.textSecondary, fontSize: 14, fontFamily: fonts.regular, lineHeight: 22 }
 });

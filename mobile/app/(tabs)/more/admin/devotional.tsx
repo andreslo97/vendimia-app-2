@@ -1,15 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { getTodayDailyDevotional, saveTodayDailyDevotional } from "@/services/devotionalService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 export default function AdminDevotionalScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { profile } = useAuth();
   const [title, setTitle] = useState("");
@@ -61,7 +64,7 @@ export default function AdminDevotionalScreen() {
           <TextInput onChangeText={setVerse} placeholder="Versículo" style={styles.input} value={verse} />
           <TextInput multiline onChangeText={setBody} placeholder="Cuerpo del devocional" style={[styles.input, styles.textArea]} textAlignVertical="top" value={body} />
           <Pressable disabled={saving} onPress={save} style={[styles.button, saving && styles.disabled]}>
-            {saving ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Guardar y publicar</Text>}
+            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Guardar y publicar</Text>}
           </Pressable>
         </View>
       </ScrollView>
@@ -69,18 +72,18 @@ export default function AdminDevotionalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 28, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  section: { padding: 16, gap: 12, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  input: { minHeight: 52, borderRadius: 8, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 14, fontFamily: fonts.regular },
+  section: { padding: 16, gap: 12, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  input: { minHeight: 52, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, color: colors.text, paddingHorizontal: 14, fontFamily: fonts.regular },
   textArea: { minHeight: 180, paddingTop: 14 },
-  button: { minHeight: 52, borderRadius: 8, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 52, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.6 },
-  buttonText: { color: colors.background, fontFamily: fonts.extraBold, fontSize: 15 }
+  buttonText: { color: "#FFFFFF", fontFamily: fonts.extraBold, fontSize: 15 }
 });

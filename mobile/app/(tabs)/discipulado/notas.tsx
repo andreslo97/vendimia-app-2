@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useRef, useState, useMemo } from "react";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -13,12 +13,15 @@ import {
   NotesData,
   updateDiscipleshipNote
 } from "@/services/notesService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { runRefresh } from "@/utils/refresh";
 
 export default function NotesScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const { user } = useAuth();
   const [data, setData] = useState<NotesData | null>(null);
   const [title, setTitle] = useState("");
@@ -149,7 +152,7 @@ export default function NotesScreen() {
         />
         {data?.content?.button_text ? (
           <Pressable disabled={submitting || !body.trim()} onPress={submit} style={[styles.submitButton, (!body.trim() || submitting) && styles.disabledButton]}>
-            {submitting ? <ActivityIndicator color={colors.background} /> : <Text style={styles.submitText}>{editingId ? "Guardar cambios" : data.content.button_text}</Text>}
+            {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{editingId ? "Guardar cambios" : data.content.button_text}</Text>}
           </Pressable>
         ) : null}
         {editingId ? (
@@ -187,31 +190,31 @@ export default function NotesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 14 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 31, fontWeight: "900" },
   subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 22 },
-  formCard: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 12 },
+  formCard: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 14, gap: 12 },
   input: { minHeight: 48, color: colors.text, fontSize: 15, borderBottomWidth: 1, borderBottomColor: colors.line },
   textArea: { minHeight: 120, color: colors.text, fontSize: 15, lineHeight: 22 },
-  submitButton: { minHeight: 48, borderRadius: 8, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  submitButton: { minHeight: 48, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   disabledButton: { opacity: 0.55 },
-  submitText: { color: colors.background, fontSize: 15, fontWeight: "800" },
-  cancelButton: { minHeight: 44, borderRadius: 8, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  submitText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  cancelButton: { minHeight: 44, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
   cancelText: { color: colors.textSecondary, fontSize: 14, fontWeight: "700" },
-  noteCard: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 8 },
+  noteCard: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 8 },
   date: { color: colors.gold, fontSize: 12, fontWeight: "800" },
   noteTitle: { color: colors.text, fontSize: 18, fontWeight: "800" },
   noteBody: { color: colors.textSecondary, fontSize: 14, lineHeight: 21 },
   noteActions: { flexDirection: "row", gap: 10, marginTop: 8 },
-  editButton: { flex: 1, minHeight: 42, borderRadius: 8, borderWidth: 1, borderColor: colors.line, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  editButton: { flex: 1, minHeight: 42, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   editText: { color: colors.text, fontSize: 13, fontWeight: "700" },
-  deleteButton: { flex: 1, minHeight: 42, borderRadius: 8, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  deleteButton: { flex: 1, minHeight: 42, borderRadius: 18, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   deleteText: { color: colors.danger, fontSize: 13, fontWeight: "700" },
-  emptyCard: { borderRadius: 8, borderWidth: 1, borderColor: colors.line, padding: 18, backgroundColor: colors.cardDark },
+  emptyCard: { borderRadius: 18, borderWidth: 1, borderColor: colors.gold, padding: 18, backgroundColor: colors.cardDark },
   emptyText: { color: colors.textSecondary, fontSize: 14, lineHeight: 21 }
 });

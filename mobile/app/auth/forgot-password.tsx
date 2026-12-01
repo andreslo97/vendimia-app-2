@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { Link, router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -20,13 +20,16 @@ import {
   completeAssistedPasswordRecovery,
   requestAssistedPasswordRecovery
 } from "@/services/passwordRecoveryService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 const vendimiaLogo = require("@/assets/vendimia-logo-orange.png");
 const requestStorageKey = "@vendimia/assisted-password-recovery-request";
 
 export default function ForgotPasswordScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [email, setEmail] = useState("");
   const [requestId, setRequestId] = useState("");
   const [code, setCode] = useState("");
@@ -215,7 +218,7 @@ export default function ForgotPasswordScreen() {
             style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, submitting && styles.buttonDisabled]}
           >
             {submitting ? (
-              <ActivityIndicator color={colors.background} />
+              <ActivityIndicator color="#FFFFFF" />
             ) : (
               <Text style={styles.buttonText}>
                 {step === "request" ? "Solicitar recuperación" : "Guardar nueva contraseña"}
@@ -240,7 +243,7 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   content: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 26 },
@@ -255,7 +258,7 @@ const styles = StyleSheet.create({
     minHeight: 54,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     backgroundColor: colors.cardDark,
     flexDirection: "row",
     alignItems: "center",
@@ -274,7 +277,7 @@ const styles = StyleSheet.create({
   },
   buttonPressed: { opacity: 0.88 },
   buttonDisabled: { opacity: 0.72 },
-  buttonText: { color: colors.background, fontSize: 16, fontFamily: fonts.black },
+  buttonText: { color: "#FFFFFF", fontSize: 16, fontFamily: fonts.black },
   secondaryButton: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   loginRow: { alignItems: "center", justifyContent: "center", paddingTop: 6 },
   link: { color: colors.gold, fontSize: 14, fontFamily: fonts.bold },

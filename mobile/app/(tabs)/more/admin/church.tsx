@@ -1,13 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { useEffect, useRef, useState, useMemo } from "react";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { logAdminAction } from "@/services/adminService";
 import { supabase } from "@/services/supabase";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 type ChurchInfoRow = {
@@ -35,8 +36,10 @@ type LocationRow = {
 };
 
 export default function AdminChurchScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const { profile } = useAuth();
   const [info, setInfo] = useState<ChurchInfoRow | null>(null);
   const [locations, setLocations] = useState<LocationRow[]>([]);
@@ -111,7 +114,7 @@ export default function AdminChurchScreen() {
               value={info[field] ?? ""}
             />
           ))}
-          <Pressable disabled={saving === "info"} onPress={saveInfo} style={styles.button}>{saving === "info" ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Guardar información</Text>}</Pressable>
+          <Pressable disabled={saving === "info"} onPress={saveInfo} style={styles.button}>{saving === "info" ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Guardar información</Text>}</Pressable>
         </View>
 
         {editingLocation ? (
@@ -128,7 +131,7 @@ export default function AdminChurchScreen() {
               />
             ))}
             <View style={styles.setting}><Text style={styles.settingText}>Sede activa</Text><Switch onValueChange={(value) => setEditingLocation({ ...editingLocation, is_active: value })} thumbColor={colors.text} trackColor={{ false: colors.cardGray, true: colors.gold }} value={editingLocation.is_active} /></View>
-            <Pressable disabled={saving === "location"} onPress={saveLocation} style={styles.button}>{saving === "location" ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Guardar sede</Text>}</Pressable>
+            <Pressable disabled={saving === "location"} onPress={saveLocation} style={styles.button}>{saving === "location" ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Guardar sede</Text>}</Pressable>
             <Pressable onPress={() => setEditingLocation(null)} style={styles.secondary}><Text style={styles.secondaryText}>Cancelar</Text></Pressable>
           </View>
         ) : null}
@@ -147,23 +150,23 @@ export default function AdminChurchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 28, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 20 },
-  section: { padding: 16, gap: 11, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  section: { padding: 16, gap: 11, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
-  input: { minHeight: 49, borderRadius: 8, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 13 },
+  input: { minHeight: 49, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, color: colors.text, paddingHorizontal: 13 },
   area: { minHeight: 110, paddingTop: 13 },
   setting: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   settingText: { color: colors.text, fontFamily: fonts.bold },
-  button: { minHeight: 50, borderRadius: 8, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
-  buttonText: { color: colors.background, fontFamily: fonts.extraBold },
-  secondary: { minHeight: 44, borderRadius: 8, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 50, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  buttonText: { color: "#FFFFFF", fontFamily: fonts.extraBold },
+  secondary: { minHeight: 44, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
   secondaryText: { color: colors.textSecondary, fontFamily: fonts.bold },
   location: { minHeight: 58, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 11, flexDirection: "row", alignItems: "center", gap: 10 },
   locationText: { flex: 1, gap: 3 },
