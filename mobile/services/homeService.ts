@@ -6,6 +6,7 @@ export type HomeHeader = {
   title: string | null;
   subtitle: string | null;
   avatar_text: string | null;
+  image_url: string | null;
 };
 
 export type HomeBanner = {
@@ -24,6 +25,7 @@ export type DailyWord = {
   reference: string | null;
   reflection: string | null;
   accent_color: string | null;
+  image_url: string | null;
 };
 
 export type HomeStat = {
@@ -106,6 +108,20 @@ const unwrap = <T>(result: { data: T; error: Error | null }) => {
   return result.data;
 };
 
+const getDailyWord = async () => {
+  const current = await supabase.from("daily_words").select("verse,reference,reflection,accent_color,image_url").eq("is_active", true).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!current.error) return current;
+  const legacy = await supabase.from("daily_words").select("verse,reference,reflection,accent_color").eq("is_active", true).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  return { data: legacy.data ? { ...legacy.data, image_url: null } : null, error: legacy.error };
+};
+
+const getHomeHeader = async () => {
+  const current = await supabase.from("home_header").select("app_label,title,subtitle,avatar_text,image_url").eq("is_active", true).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!current.error) return current;
+  const legacy = await supabase.from("home_header").select("app_label,title,subtitle,avatar_text").eq("is_active", true).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  return { data: legacy.data ? { ...legacy.data, image_url: null } : null, error: legacy.error };
+};
+
 export async function getHomeData(): Promise<HomeData> {
   const [
     header,
@@ -121,9 +137,9 @@ export async function getHomeData(): Promise<HomeData> {
     prayerHighlight,
     songPreview
   ] = await Promise.all([
-    supabase.from("home_header").select("app_label,title,subtitle,avatar_text").eq("is_active", true).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    getHomeHeader(),
     supabase.from("home_banners").select("title,subtitle,button_text,button_route,background_color,accent_color,badge_text,image_url").eq("is_active", true).order("sort_order", { ascending: true }),
-    supabase.from("daily_words").select("verse,reference,reflection,accent_color").eq("is_active", true).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    getDailyWord(),
     supabase.from("home_stats").select("label,value").eq("is_active", true).order("sort_order", { ascending: true }),
     supabase.from("home_sections").select("section_key,title,action_text").eq("is_active", true).order("sort_order", { ascending: true }),
     supabase.from("home_quick_links").select("title,route,icon_name,background_color,accent_color").eq("is_active", true).order("sort_order", { ascending: true }),

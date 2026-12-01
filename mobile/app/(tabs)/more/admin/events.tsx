@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { useEffect, useRef, useState, useMemo } from "react";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { AdminEvent, getAdminEvents, saveAdminEvent } from "@/services/adminService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 const emptyEvent = (): Omit<AdminEvent, "id"> => ({
@@ -23,8 +24,10 @@ const emptyEvent = (): Omit<AdminEvent, "id"> => ({
 });
 
 export default function AdminEventsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const { profile } = useAuth();
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [form, setForm] = useState<Omit<AdminEvent, "id"> & { id?: number }>(emptyEvent());
@@ -86,7 +89,7 @@ export default function AdminEventsScreen() {
           <TextInput onChangeText={(value) => setForm({ ...form, image_url: value })} placeholder="URL de imagen" style={styles.input} value={form.image_url ?? ""} />
           <View style={styles.setting}><Text style={styles.settingText}>Mostrar en Inicio</Text><Switch onValueChange={(value) => setForm({ ...form, show_on_home: value })} thumbColor={colors.text} trackColor={{ false: colors.cardGray, true: colors.gold }} value={form.show_on_home} /></View>
           <View style={styles.setting}><Text style={styles.settingText}>Evento activo</Text><Switch onValueChange={(value) => setForm({ ...form, is_active: value })} thumbColor={colors.text} trackColor={{ false: colors.cardGray, true: colors.gold }} value={form.is_active} /></View>
-          <Pressable disabled={saving} onPress={save} style={[styles.button, saving && styles.disabled]}>{saving ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Guardar evento</Text>}</Pressable>
+          <Pressable disabled={saving} onPress={save} style={[styles.button, saving && styles.disabled]}>{saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Guardar evento</Text>}</Pressable>
           {form.id ? <Pressable onPress={() => setForm(emptyEvent())} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancelar edición</Text></Pressable> : null}
         </View>
 
@@ -107,26 +110,26 @@ export default function AdminEventsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 28, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, fontFamily: fonts.regular },
-  section: { padding: 16, gap: 12, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  section: { padding: 16, gap: 12, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
-  input: { minHeight: 50, borderRadius: 8, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 13 },
+  input: { minHeight: 50, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, color: colors.text, paddingHorizontal: 13 },
   mediumArea: { minHeight: 90, paddingTop: 13 },
   row: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
   setting: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   settingText: { color: colors.text, fontFamily: fonts.semiBold },
-  button: { minHeight: 52, borderRadius: 8, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 52, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.6 },
-  buttonText: { color: colors.background, fontFamily: fonts.extraBold },
-  secondaryButton: { minHeight: 46, borderRadius: 8, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  buttonText: { color: "#FFFFFF", fontFamily: fonts.extraBold },
+  secondaryButton: { minHeight: 46, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
   secondaryText: { color: colors.textSecondary, fontFamily: fonts.bold },
   item: { minHeight: 62, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12, flexDirection: "row", alignItems: "center", gap: 10 },
   itemText: { flex: 1, gap: 3 },

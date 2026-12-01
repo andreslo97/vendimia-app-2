@@ -1,13 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { appointmentStatusLabels, createPastorAppointment, getMyAppointments, PastorAppointment } from "@/services/pastorAppointmentsService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { runRefresh } from "@/utils/refresh";
 import { fonts } from "@/theme/fonts";
 
@@ -38,6 +39,8 @@ const getPickerValue = (mode: "date" | "time", dateValue: string, timeValue: str
 };
 
 export default function AppointmentsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [appointmentDate, setAppointmentDate] = useState("");
@@ -155,7 +158,7 @@ export default function AppointmentsScreen() {
             <TextInput multiline onChangeText={setReason} placeholder="Motivo de la reunión" placeholderTextColor={colors.textSecondary} style={[styles.input, styles.textArea]} textAlignVertical="top" value={reason} />
           </View>
           <Pressable disabled={saving} onPress={submitAppointment} style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, saving && styles.buttonDisabled]}>
-            {saving ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Enviar solicitud</Text>}
+            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Enviar solicitud</Text>}
           </Pressable>
         </View>
 
@@ -183,18 +186,18 @@ export default function AppointmentsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 30, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  section: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 12 },
+  section: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 12 },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
   row: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
-  inputWrap: { minHeight: 54, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
+  inputWrap: { minHeight: 54, borderRadius: 14, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
   timeInput: { width: 128 },
   input: { flex: 1, minHeight: 54, color: colors.text, fontSize: 15, fontFamily: fonts.regular },
   pickerText: { flex: 1, color: colors.text, fontSize: 15, fontFamily: fonts.regular },
@@ -203,16 +206,16 @@ const styles = StyleSheet.create({
   button: { minHeight: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold },
   buttonPressed: { opacity: 0.88 },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: colors.background, fontSize: 15, fontFamily: fonts.black },
+  buttonText: { color: "#FFFFFF", fontSize: 15, fontFamily: fonts.black },
   appointmentItem: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12, gap: 6 },
   appointmentHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
   appointmentTitle: { flex: 1, color: colors.text, fontSize: 15, fontFamily: fonts.bold },
   appointmentReason: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, fontFamily: fonts.regular },
   responseText: { color: colors.text, fontSize: 13, lineHeight: 19, fontFamily: fonts.medium },
   status: { borderRadius: 999, overflow: "hidden", paddingHorizontal: 10, paddingVertical: 5, fontSize: 11, fontFamily: fonts.black },
-  status_enviado: { color: colors.background, backgroundColor: colors.gold },
+  status_enviado: { color: "#FFFFFF", backgroundColor: colors.gold },
   status_pendiente: { color: colors.text, backgroundColor: colors.cardGray },
-  status_aceptada: { color: colors.background, backgroundColor: "#22C55E" },
+  status_aceptada: { color: "#FFFFFF", backgroundColor: "#22C55E" },
   status_rechazada: { color: colors.text, backgroundColor: colors.danger },
   emptyText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.regular }
 });

@@ -1,218 +1,106 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Calendar, DateData, LocaleConfig } from "react-native-calendars";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EventItem } from "@/services/homeService";
 import { supabase } from "@/services/supabase";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
+import { useTheme } from "@/theme/theme";
 import { getColombiaDate } from "@/utils/colombiaDateTime";
 import { runRefresh } from "@/utils/refresh";
 
-LocaleConfig.locales.es = {
-  monthNames: [
-    "Enero",
-    "Febrero",
-    "Marzo",
-    "Abril",
-    "Mayo",
-    "Junio",
-    "Julio",
-    "Agosto",
-    "Septiembre",
-    "Octubre",
-    "Noviembre",
-    "Diciembre"
-  ],
-  monthNamesShort: ["Ene.", "Feb.", "Mar.", "Abr.", "May.", "Jun.", "Jul.", "Ago.", "Sept.", "Oct.", "Nov.", "Dic."],
-  dayNames: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
-  dayNamesShort: ["Dom.", "Lun.", "Mar.", "Mié.", "Jue.", "Vie.", "Sáb."],
-  today: "Hoy"
-};
+LocaleConfig.locales.es = { monthNames: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"], monthNamesShort: ["Ene.", "Feb.", "Mar.", "Abr.", "May.", "Jun.", "Jul.", "Ago.", "Sept.", "Oct.", "Nov.", "Dic."], dayNames: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"], dayNamesShort: ["Dom.", "Lun.", "Mar.", "Mié.", "Jue.", "Vie.", "Sáb."], today: "Hoy" };
 LocaleConfig.defaultLocale = "es";
 
-const formatEventDate = (value: string) => {
+type Filter = "Todos" | "Jóvenes" | "Familia" | "Iglesia";
+const filters: Filter[] = ["Todos", "Jóvenes", "Familia", "Iglesia"];
+const formatShortDate = (value: string) => {
   const [year, month, day] = value.split("-").map(Number);
   if (!year || !month || !day) return value;
-
-  return new Intl.DateTimeFormat("es-CO", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  }).format(new Date(year, month - 1, day));
+  return new Intl.DateTimeFormat("es-CO", { weekday: "short", day: "numeric", month: "long" }).format(new Date(year, month - 1, day));
 };
 
 export default function EventsScreen() {
   const insets = useSafeAreaInsets();
+  const { colors, resolvedTheme } = useTheme();
+  const styles = useMemo(() => createStyles(colors, resolvedTheme), [colors, resolvedTheme]);
   const [items, setItems] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [filter, setFilter] = useState<Filter>("Todos");
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState(getColombiaDate());
-  const [visibleMonth, setVisibleMonth] = useState(getColombiaDate().slice(0, 7));
-
-  const visibleMonthItems = useMemo(
-    () => items.filter((item) => item.event_date?.startsWith(visibleMonth)),
-    [items, visibleMonth]
-  );
-
-  const markedDates = useMemo(() => {
-    const marked: Record<
-      string,
-      {
-        marked?: boolean;
-        dotColor?: string;
-        selected?: boolean;
-        selectedColor?: string;
-        selectedTextColor?: string;
-      }
-    > = {};
-
-    items.forEach((item) => {
-      if (!item.event_date) return;
-      marked[item.event_date] = {
-        ...marked[item.event_date],
-        marked: true,
-        dotColor: colors.gold
-      };
-    });
-
-    marked[selectedDate] = {
-      ...marked[selectedDate],
-      selected: true,
-      selectedColor: colors.gold,
-      selectedTextColor: colors.background,
-      dotColor: colors.background
-    };
-
-    return marked;
-  }, [items, selectedDate]);
-
-  const visibleMonthLabel = useMemo(() => {
-    const [year, month] = visibleMonth.split("-").map(Number);
-    if (!year || !month) return "";
-
-    return new Intl.DateTimeFormat("es-CO", {
-      month: "long",
-      year: "numeric"
-    }).format(new Date(year, month - 1, 1));
-  }, [visibleMonth]);
 
   const load = async () => {
-    const { data, error } = await supabase
-      .from("events")
-      .select("id,title,description,event_date,event_time,location,maps_url")
-      .eq("is_active", true)
-      .order("event_date", { ascending: true });
+    const { data, error } = await supabase.from("events").select("id,title,description,event_date,event_time,location,maps_url,image_url,background_color,accent_color").eq("is_active", true).order("event_date", { ascending: true });
     if (error) throw error;
     setItems(data ?? []);
   };
+  useEffect(() => { load().finally(() => setLoading(false)); }, []);
+  const refresh = async () => { setRefreshing(true); await runRefresh(load).finally(() => setRefreshing(false)); };
 
-  useEffect(() => {
-    load().finally(() => setLoading(false));
-  }, []);
+  const visibleItems = useMemo(() => items.filter((item) => {
+    if (calendarOpen && selectedDate !== getColombiaDate()) return item.event_date === selectedDate;
+    if (filter === "Todos") return true;
+    return `${item.title ?? ""} ${item.description ?? ""}`.toLocaleLowerCase("es").includes(filter.toLocaleLowerCase("es"));
+  }), [calendarOpen, filter, items, selectedDate]);
 
-  const refresh = async () => {
-    setRefreshing(true);
-    await runRefresh(load).finally(() => setRefreshing(false));
-  };
+  const markedDates = useMemo(() => {
+    const marked: Record<string, { marked?: boolean; dotColor?: string; selected?: boolean; selectedColor?: string; selectedTextColor?: string }> = {};
+    items.forEach((item) => { if (item.event_date) marked[item.event_date] = { marked: true, dotColor: colors.gold }; });
+    marked[selectedDate] = { ...marked[selectedDate], selected: true, selectedColor: colors.gold, selectedTextColor: "#FFFFFF" };
+    return marked;
+  }, [colors.gold, items, selectedDate]);
 
-  const openMaps = async (url?: string | null) => {
-    if (!url) return;
-    await Linking.openURL(url);
-  };
-
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator color={colors.gold} />
-      </View>
-    );
-  }
+  if (loading) return <View style={styles.center}><ActivityIndicator color={colors.gold} /></View>;
 
   return (
-    <ScrollView
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 96 }]}
-      refreshControl={<RefreshControl colors={[colors.gold]} progressBackgroundColor={colors.cardDark} refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
-      style={styles.screen}
-    >
-      <View style={styles.calendarWrap}>
-        <Calendar
-          current={getColombiaDate()}
-          firstDay={1}
-          hideExtraDays={false}
-          markedDates={markedDates}
-          onDayPress={(day: DateData) => setSelectedDate(day.dateString)}
-          onMonthChange={(month: DateData) => {
-            setVisibleMonth(month.dateString.slice(0, 7));
-            setSelectedDate(month.dateString);
-          }}
-          theme={{
-            calendarBackground: colors.cardDark,
-            monthTextColor: colors.text,
-            textMonthFontFamily: fonts.extraBold,
-            textMonthFontSize: 18,
-            arrowColor: colors.gold,
-            todayTextColor: colors.gold,
-            dayTextColor: colors.text,
-            textDayFontFamily: fonts.medium,
-            textDayHeaderFontFamily: fonts.bold,
-            textSectionTitleColor: colors.textSecondary,
-            textDisabledColor: "rgba(255,255,255,0.28)",
-            selectedDayBackgroundColor: colors.gold,
-            selectedDayTextColor: colors.background
-          }}
-        />
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]} refreshControl={<RefreshControl colors={[colors.gold]} tintColor={colors.gold} refreshing={refreshing} onRefresh={refresh} />}>
+      <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
+        <Text style={styles.topBarTitle}>Eventos</Text>
+        <Pressable onPress={() => setCalendarOpen((current) => !current)} style={styles.calendarButton}><Ionicons name={calendarOpen ? "close" : "calendar-outline"} color={colors.gold} size={22} /></Pressable>
       </View>
 
-      <View style={styles.monthHeader}>
-        <Text style={styles.monthTitle}>Eventos de {visibleMonthLabel}</Text>
-        <Text style={styles.monthCount}>{visibleMonthItems.length}</Text>
+      <View style={styles.hero}>
+        <View style={styles.heroOrb} />
+        <Ionicons name="calendar-clear-outline" color="#FFFFFF" size={38} />
+        <Text style={styles.heroTitle}>Eventos</Text>
+        <Text style={styles.heroSubtitle}>Conéctate, participa y{`\n`}crece en comunidad</Text>
+        <Ionicons name="people" color="rgba(255,255,255,0.24)" size={140} style={styles.heroPeople} />
       </View>
 
-      {visibleMonthItems.length ? (
-        visibleMonthItems.map((item, index) => (
-          <Pressable
-            key={`${item.id ?? item.title}-${index}`}
-            disabled={!item.maps_url}
-            onPress={() => openMaps(item.maps_url)}
-            style={[styles.card, item.event_date === selectedDate && styles.cardSelected]}
-          >
-            {item.title ? <Text style={styles.title}>{item.title}</Text> : null}
-            {item.description ? <Text style={styles.body}>{item.description}</Text> : null}
-            <View style={styles.metaRow}>
-              {item.event_date ? <Text style={styles.meta}>{formatEventDate(item.event_date)}</Text> : null}
-              {item.event_time ? <Text style={styles.meta}>{item.event_time}</Text> : null}
+      {calendarOpen ? (
+        <View style={styles.calendarWrap}><Calendar current={selectedDate} firstDay={1} markedDates={markedDates} onDayPress={(day: DateData) => setSelectedDate(day.dateString)} theme={{ calendarBackground: colors.cardDark, monthTextColor: colors.text, textMonthFontFamily: fonts.extraBold, arrowColor: colors.gold, todayTextColor: colors.gold, dayTextColor: colors.text, textDayFontFamily: fonts.medium, textDayHeaderFontFamily: fonts.bold, textSectionTitleColor: colors.textSecondary, textDisabledColor: colors.line, selectedDayBackgroundColor: colors.gold, selectedDayTextColor: "#FFFFFF" }} /></View>
+      ) : null}
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        {filters.map((item) => <Pressable key={item} onPress={() => setFilter(item)} style={[styles.filterChip, filter === item && styles.filterChipActive]}><Text style={[styles.filterText, filter === item && styles.filterTextActive]}>{item}</Text></Pressable>)}
+      </ScrollView>
+
+      <View style={styles.list}>
+        {visibleItems.length ? visibleItems.map((item, index) => (
+          <Pressable key={`${item.id ?? item.title}-${index}`} onPress={() => item.maps_url && Linking.openURL(item.maps_url)} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+            {item.image_url ? <Image source={{ uri: item.image_url }} style={styles.cardImage} /> : <View style={styles.cardFallback}><Ionicons name="people" color={colors.gold} size={34} /></View>}
+            <View style={styles.cardBody}>
+              <Text numberOfLines={2} style={styles.cardTitle}>{item.title || "Encuentro Vendimia"}</Text>
+              {item.event_date ? <View style={styles.metaRow}><Ionicons name="calendar-outline" color={colors.gold} size={15} /><Text style={styles.meta}>{formatShortDate(item.event_date)}{item.event_time ? ` · ${item.event_time}` : ""}</Text></View> : null}
+              {item.location ? <View style={styles.metaRow}><Ionicons name="location-outline" color={colors.gold} size={15} /><Text numberOfLines={1} style={styles.meta}>{item.location}</Text></View> : null}
+              <View style={styles.details}><Text style={styles.detailsText}>{item.maps_url ? "Ver ubicación" : "Ver detalles"}</Text><Ionicons name="arrow-forward" color={colors.gold} size={16} /></View>
             </View>
-            {item.location ? <Text style={styles.meta}>{item.location}</Text> : null}
           </Pressable>
-        ))
-      ) : (
-        <View style={styles.emptyCard}>
-          <Ionicons name="calendar-outline" color={colors.gold} size={24} />
-          <Text style={styles.emptyTitle}>Sin eventos este mes</Text>
-        </View>
-      )}
+        )) : <View style={styles.empty}><Ionicons name="calendar-outline" color={colors.gold} size={28} /><Text style={styles.emptyTitle}>No hay eventos en esta categoría</Text><Text style={styles.emptyText}>Prueba seleccionando “Todos”.</Text></View>}
+      </View>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
-  content: { paddingHorizontal: 20, gap: 12 },
-  calendarWrap: { borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, marginBottom: 4 },
-  monthHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2 },
-  monthTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold, textTransform: "capitalize" },
-  monthCount: { minWidth: 30, minHeight: 30, borderRadius: 15, overflow: "hidden", color: colors.background, backgroundColor: colors.gold, textAlign: "center", textAlignVertical: "center", fontSize: 13, fontFamily: fonts.black },
-  card: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 10 },
-  cardSelected: { borderColor: colors.gold },
-  title: { color: colors.text, fontSize: 20, fontFamily: fonts.extraBold },
-  body: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  meta: { color: colors.gold, fontSize: 13, fontFamily: fonts.bold, textTransform: "capitalize" },
-  emptyCard: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 20, alignItems: "center", gap: 8 },
-  emptyTitle: { color: colors.textSecondary, fontSize: 14, fontFamily: fonts.bold }
+const createStyles = (colors: AppColors, mode: "light" | "dark") => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background }, center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }, content: { gap: 18 },
+  topBar: { minHeight: 72, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 }, topBarTitle: { color: colors.text, fontSize: 25, fontFamily: fonts.black }, calendarButton: { width: 45, height: 45, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  hero: { minHeight: 170, backgroundColor: mode === "dark" ? "#A83A12" : "#FF6512", paddingHorizontal: 24, paddingVertical: 24, overflow: "hidden" }, heroOrb: { position: "absolute", width: 330, height: 180, borderRadius: 165, backgroundColor: mode === "dark" ? "#D15A1D" : "#FFAA35", right: -110, bottom: -90, transform: [{ rotate: "-9deg" }] }, heroTitle: { color: "#FFFFFF", fontSize: 31, fontFamily: fonts.black, marginTop: 5 }, heroSubtitle: { color: "rgba(255,255,255,0.94)", fontSize: 15, lineHeight: 21, fontFamily: fonts.medium, marginTop: 2 }, heroPeople: { position: "absolute", right: 14, bottom: -32 },
+  calendarWrap: { marginHorizontal: 18, borderRadius: 24, overflow: "hidden", borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, paddingVertical: 5 }, filters: { paddingHorizontal: 18, gap: 9 }, filterChip: { minHeight: 42, paddingHorizontal: 20, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line }, filterChipActive: { backgroundColor: colors.gold, borderColor: colors.gold }, filterText: { color: colors.text, fontSize: 13, fontFamily: fonts.bold }, filterTextActive: { color: "#FFFFFF" },
+  list: { paddingHorizontal: 18, gap: 12 }, card: { minHeight: 145, borderRadius: 24, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 10, flexDirection: "row", gap: 13, shadowColor: "#000", shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 7 }, elevation: 3 }, cardImage: { width: 118, minHeight: 125, borderRadius: 18, resizeMode: "cover" }, cardFallback: { width: 118, minHeight: 125, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeSoft }, cardBody: { flex: 1, paddingVertical: 4, gap: 7 }, cardTitle: { color: colors.text, fontSize: 17, lineHeight: 21, fontFamily: fonts.extraBold }, metaRow: { flexDirection: "row", alignItems: "center", gap: 5 }, meta: { flex: 1, color: colors.textSecondary, fontSize: 11, lineHeight: 15, fontFamily: fonts.medium, textTransform: "capitalize" }, details: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: "auto" }, detailsText: { color: colors.gold, fontSize: 12, fontFamily: fonts.extraBold }, pressed: { opacity: 0.84, transform: [{ scale: 0.99 }] }, empty: { borderRadius: 24, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 28, alignItems: "center", gap: 7 }, emptyTitle: { color: colors.text, fontSize: 15, fontFamily: fonts.bold }, emptyText: { color: colors.textSecondary, fontSize: 12, fontFamily: fonts.regular }
 });

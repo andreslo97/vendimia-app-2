@@ -1,18 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { appointmentStatusLabels, AppointmentStatus, getAppointmentsForResponse, PastorAppointment, AppointmentProfile, respondPastorAppointment } from "@/services/pastorAppointmentsService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { runRefresh } from "@/utils/refresh";
 import { fonts } from "@/theme/fonts";
 
 const responseStatuses: AppointmentStatus[] = ["pendiente", "aceptada", "rechazada"];
 
 export default function AppointmentResponsesScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { profile, user } = useAuth();
   const [appointments, setAppointments] = useState<PastorAppointment[]>([]);
@@ -109,7 +112,7 @@ export default function AppointmentResponsesScreen() {
                   <View style={styles.actions}>
                     {responseStatuses.map((status) => (
                       <Pressable key={status} disabled={updatingId === appointment.id} onPress={() => respond(appointment, status)} style={[styles.actionButton, status === "aceptada" && styles.acceptButton, status === "rechazada" && styles.rejectButton]}>
-                        {updatingId === appointment.id ? <ActivityIndicator color={colors.background} /> : <Text style={styles.actionText}>{appointmentStatusLabels[status]}</Text>}
+                        {updatingId === appointment.id ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.actionText}>{appointmentStatusLabels[status]}</Text>}
                       </Pressable>
                     ))}
                   </View>
@@ -125,30 +128,30 @@ export default function AppointmentResponsesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 30, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  section: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 14 },
+  section: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 14 },
   appointmentItem: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 14, gap: 8 },
   appointmentHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
   appointmentTitle: { flex: 1, color: colors.text, fontSize: 15, fontFamily: fonts.bold },
   personText: { color: colors.textSecondary, fontSize: 12, fontFamily: fonts.medium },
   reasonText: { color: colors.text, fontSize: 13, lineHeight: 19, fontFamily: fonts.regular },
-  textArea: { minHeight: 82, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, color: colors.text, padding: 12, fontSize: 14, fontFamily: fonts.regular },
+  textArea: { minHeight: 82, borderRadius: 16, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.background, color: colors.text, padding: 12, fontSize: 14, fontFamily: fonts.regular },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   actionButton: { minHeight: 42, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray, paddingHorizontal: 12 },
   acceptButton: { backgroundColor: "#22C55E" },
   rejectButton: { backgroundColor: colors.danger },
-  actionText: { color: colors.background, fontSize: 12, fontFamily: fonts.black },
+  actionText: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.black },
   status: { borderRadius: 999, overflow: "hidden", paddingHorizontal: 10, paddingVertical: 5, fontSize: 11, fontFamily: fonts.black },
-  status_enviado: { color: colors.background, backgroundColor: colors.gold },
+  status_enviado: { color: "#FFFFFF", backgroundColor: colors.gold },
   status_pendiente: { color: colors.text, backgroundColor: colors.cardGray },
-  status_aceptada: { color: colors.background, backgroundColor: "#22C55E" },
+  status_aceptada: { color: "#FFFFFF", backgroundColor: "#22C55E" },
   status_rechazada: { color: colors.text, backgroundColor: colors.danger },
   emptyText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.regular }
 });

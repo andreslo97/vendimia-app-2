@@ -1,8 +1,14 @@
-import { forwardRef, useImperativeHandle, useRef } from "react";
+import { ComponentType, forwardRef, useImperativeHandle, useMemo, useRef } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { WebView, WebViewMessageEvent, WebViewNavigation } from "react-native-webview";
 
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
+
+// react-native-webview 14 combines platform props as an intersection in its
+// public declaration. TypeScript 6 reduces that declaration to `never`, even
+// though Metro resolves the correct iOS/Android implementation at runtime.
+const CrossPlatformWebView = WebView as unknown as ComponentType<any>;
 
 type WebContentViewerProps = {
   url: string;
@@ -125,7 +131,9 @@ const hideEmbeddedBottomNavigationScript = `
 
 export const WebContentViewer = forwardRef<WebContentViewerHandle, WebContentViewerProps>(
   function WebContentViewer({ url, onUrlChange, onNavigationStateChange }, ref) {
-  const webViewRef = useRef<WebView>(null);
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const webViewRef = useRef<any>(null);
 
   useImperativeHandle(ref, () => ({
     goBack: () => webViewRef.current?.goBack(),
@@ -150,7 +158,7 @@ export const WebContentViewer = forwardRef<WebContentViewerHandle, WebContentVie
   };
 
   return (
-    <WebView
+    <CrossPlatformWebView
       ref={webViewRef}
       injectedJavaScriptBeforeContentLoaded={hideEmbeddedBottomNavigationScript}
       injectedJavaScript={hideEmbeddedBottomNavigationScript}
@@ -172,7 +180,7 @@ export const WebContentViewer = forwardRef<WebContentViewerHandle, WebContentVie
   );
 });
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   viewer: { flex: 1, backgroundColor: colors.background },
   loading: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }
 });

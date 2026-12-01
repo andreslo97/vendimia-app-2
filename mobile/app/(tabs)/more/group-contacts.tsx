@@ -1,15 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChurchGroupContactsData, getChurchGroupContactsData } from "@/services/churchGroupContactsService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 import { runRefresh } from "@/utils/refresh";
 
 export default function GroupContactsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<ChurchGroupContactsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,7 +71,7 @@ export default function GroupContactsScreen() {
             <View key={contact.id} style={styles.card}>
               <View style={styles.cardTop}>
                 <View style={styles.iconBubble}>
-                  <Ionicons name="people" color={colors.background} size={22} />
+                  <Ionicons name="people" color="#FFFFFF" size={22} />
                 </View>
                 <View style={styles.cardTitleWrap}>
                   <Text style={styles.groupName}>{contact.group_name}</Text>
@@ -106,25 +109,25 @@ export default function GroupContactsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 5 },
+  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 5 },
   kicker: { color: colors.gold, fontSize: 13, fontFamily: fonts.bold },
   title: { color: colors.text, fontSize: 31, lineHeight: 36, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: fonts.medium },
   list: { gap: 12 },
-  card: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 13 },
+  card: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 13 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  iconBubble: { width: 42, height: 42, borderRadius: 12, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  iconBubble: { width: 42, height: 42, borderRadius: 16, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   cardTitleWrap: { flex: 1, gap: 2 },
   groupName: { color: colors.text, fontSize: 19, lineHeight: 23, fontFamily: fonts.extraBold },
   contactName: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.medium },
-  actionRow: { minHeight: 42, borderRadius: 10, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 9 },
+  actionRow: { minHeight: 42, borderRadius: 10, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 9 },
   actionText: { flex: 1, color: colors.text, fontSize: 13, lineHeight: 18, fontFamily: fonts.medium },
   notes: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, fontFamily: fonts.regular },
-  emptyCard: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, alignItems: "center", gap: 10 },
+  emptyCard: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, alignItems: "center", gap: 10 },
   emptyText: { color: colors.textSecondary, fontSize: 14, textAlign: "center", fontFamily: fonts.medium }
 });

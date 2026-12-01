@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, router } from "expo-router";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { useAuth } from "@/hooks/use-auth";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 const hasCompletedOnboarding = (profile: {
@@ -13,6 +14,8 @@ const hasCompletedOnboarding = (profile: {
 } | null) => Boolean(profile?.church_attendance_time?.trim()) && profile?.is_being_discipled !== null;
 
 export default function OnboardingScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { session, profile, loading, updateOnboardingDetails } = useAuth();
   const [churchAttendanceTime, setChurchAttendanceTime] = useState(profile?.church_attendance_time ?? "");
   const [isBeingDiscipled, setIsBeingDiscipled] = useState<boolean | null>(profile?.is_being_discipled ?? null);
@@ -58,7 +61,7 @@ export default function OnboardingScreen() {
       <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <View style={styles.iconWrap}>
-            <Ionicons name="person-add" color={colors.background} size={28} />
+            <Ionicons name="person-add" color="#FFFFFF" size={28} />
           </View>
           <Text style={styles.title}>Antes de continuar</Text>
           <Text style={styles.subtitle}>Queremos conocerte un poco mejor para acompañarte dentro de la comunidad.</Text>
@@ -89,7 +92,7 @@ export default function OnboardingScreen() {
           </View>
 
           <Pressable disabled={saving} onPress={save} style={[styles.button, saving && styles.buttonDisabled]}>
-            {saving ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Continuar</Text>}
+            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Continuar</Text>}
           </Pressable>
         </View>
       </ScrollView>
@@ -97,7 +100,7 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 24 },
@@ -105,16 +108,16 @@ const styles = StyleSheet.create({
   iconWrap: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   title: { color: colors.text, fontSize: 30, lineHeight: 35, fontFamily: fonts.black, textAlign: "center" },
   subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: fonts.regular, textAlign: "center" },
-  card: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 18 },
+  card: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 18 },
   field: { gap: 10 },
   label: { color: colors.text, fontSize: 16, lineHeight: 22, fontFamily: fonts.extraBold },
-  input: { minHeight: 54, borderRadius: 14, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 14, fontSize: 15, fontFamily: fonts.regular },
+  input: { minHeight: 54, borderRadius: 14, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, color: colors.text, paddingHorizontal: 14, fontSize: 15, fontFamily: fonts.regular },
   segmented: { flexDirection: "row", gap: 10 },
-  segment: { flex: 1, minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
+  segment: { flex: 1, minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   segmentActive: { backgroundColor: colors.gold, borderColor: colors.gold },
   segmentText: { color: colors.textSecondary, fontSize: 15, fontFamily: fonts.bold },
-  segmentTextActive: { color: colors.background },
+  segmentTextActive: { color: "#FFFFFF" },
   button: { minHeight: 54, borderRadius: 14, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: colors.background, fontSize: 16, fontFamily: fonts.black }
+  buttonText: { color: "#FFFFFF", fontSize: 16, fontFamily: fonts.black }
 });

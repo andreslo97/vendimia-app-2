@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -12,13 +12,17 @@ import { getGivingAccount, GivingAccount } from "@/services/givingAccountService
 import { getLeadershipScheduleHeader, LeadershipScheduleHeader } from "@/services/leadershipScheduleService";
 import { ChurchSocialLink, getChurchSocialLinks } from "@/services/socialLinksService";
 import { getWeeklySongsHeader, WeeklySongsHeader } from "@/services/weeklySongsService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
+import { useTheme } from "@/theme/theme";
 
 const PRIVACY_POLICY_URL = "https://andreslo97.github.io/iglesia-vendimia-privacy/";
+const socialBrand = (link: ChurchSocialLink, dark: boolean): { icon: keyof typeof Ionicons.glyphMap; color: string } => { const key = `${link.platform_key} ${link.label}`.toLowerCase(); if (key.includes("instagram")) return { icon: "logo-instagram", color: "#E4405F" }; if (key.includes("youtube")) return { icon: "logo-youtube", color: "#FF0000" }; if (key.includes("facebook")) return { icon: "logo-facebook", color: "#1877F2" }; if (key.includes("whatsapp")) return { icon: "logo-whatsapp", color: "#25D366" }; if (key.includes("tiktok")) return { icon: "logo-tiktok", color: dark ? "#FFFFFF" : "#111111" }; return { icon: "globe-outline", color: "#FF620F" }; };
 
 export default function MoreScreen() {
   const insets = useSafeAreaInsets();
+  const { colors, resolvedTheme } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { profile, user, signOut, updateProfileAvatar } = useAuth();
   const [scheduleHeader, setScheduleHeader] = useState<LeadershipScheduleHeader | null>(null);
   const [locationsHeader, setLocationsHeader] = useState<ChurchLocationsHeader | null>(null);
@@ -226,36 +230,32 @@ export default function MoreScreen() {
 
       {socialLinks.length ? (
         <View style={styles.socialRow}>
-          {socialLinks.map((link) => (
+          {socialLinks.map((link) => { const brand = socialBrand(link, resolvedTheme === "dark"); return (
             <Pressable
               accessibilityLabel={`Abrir ${link.label}`}
               key={link.id}
               onPress={() => openSocialLink(link)}
               style={({ pressed }) => [styles.socialButton, pressed && styles.socialButtonPressed]}
             >
-              <Ionicons
-                color={colors.gold}
-                name={link.icon_name as keyof typeof Ionicons.glyphMap}
-                size={24}
-              />
+              <View style={[styles.socialIcon, { backgroundColor: `${brand.color}18` }]}><Ionicons color={brand.color} name={brand.icon} size={24} /></View>
               <Text numberOfLines={1} style={styles.socialLabel}>{link.label}</Text>
             </Pressable>
-          ))}
+          );})}
         </View>
       ) : null}
 
       <Pressable onPress={closeSession} style={styles.signOut}>
-        <Ionicons name="log-out-outline" color={colors.background} size={20} />
+        <Ionicons name="log-out-outline" color="#FFFFFF" size={20} />
         <Text style={styles.signOutText}>Cerrar sesión</Text>
       </Pressable>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 20, gap: 18 },
-  profileCard: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, flexDirection: "row", gap: 14, alignItems: "center" },
+  content: { paddingHorizontal: 18, gap: 14 },
+  profileCard: { borderRadius: 24, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 18, flexDirection: "row", gap: 14, alignItems: "center" },
   avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
   avatarImage: { width: 56, height: 56, borderRadius: 28 },
   avatarEditBadge: { position: "absolute", right: -1, bottom: -1, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.cardDark },
@@ -263,13 +263,14 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 20, fontFamily: fonts.extraBold },
   body: { color: colors.textSecondary, fontSize: 14, fontFamily: fonts.regular, marginTop: 4 },
   role: { color: colors.gold, fontSize: 12, fontFamily: fonts.bold, marginTop: 8 },
-  menuItem: { minHeight: 64, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 14, flexDirection: "row", alignItems: "center", gap: 12 },
-  menuIcon: { width: 42, height: 42, borderRadius: 8, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
+  menuItem: { minHeight: 72, borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
+  menuIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" },
   menuTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
-  socialRow: { flexDirection: "row", gap: 10 },
-  socialButton: { flex: 1, minWidth: 0, minHeight: 62, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 6 },
+  socialRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  socialButton: { width: "31%", minHeight: 80, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 6 },
+  socialIcon: { width: 38, height: 38, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   socialButtonPressed: { opacity: 0.76 },
   socialLabel: { width: "100%", color: colors.text, fontSize: 11, fontFamily: fonts.bold, textAlign: "center" },
-  signOut: { minHeight: 52, borderRadius: 8, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  signOutText: { color: colors.background, fontSize: 16, fontFamily: fonts.extraBold }
+  signOut: { minHeight: 54, borderRadius: 17, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  signOutText: { color: "#FFFFFF", fontSize: 16, fontFamily: fonts.extraBold }
 });

@@ -6,12 +6,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { AdminUser, getAdminUsers, updateAdminUserPermissions } from "@/services/adminService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 const roles = ["user", "lider", "super_admin"];
 
 export default function AdminUsersScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { profile } = useAuth();
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -71,26 +74,26 @@ export default function AdminUsersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 14 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 28, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 20 },
-  search: { minHeight: 50, borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, color: colors.text, paddingHorizontal: 14 },
-  card: { borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, padding: 14, gap: 13 },
+  search: { minHeight: 50, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.cardDark, color: colors.text, paddingHorizontal: 14 },
+  card: { borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.cardDark, padding: 14, gap: 13 },
   userHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
   userText: { flex: 1, gap: 2 },
   name: { color: colors.text, fontFamily: fonts.bold, fontSize: 14 },
   email: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 },
   roles: { flexDirection: "row", gap: 7 },
-  role: { flex: 1, minHeight: 38, borderRadius: 8, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  role: { flex: 1, minHeight: 38, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
   roleActive: { backgroundColor: colors.gold, borderColor: colors.gold },
   roleText: { color: colors.textSecondary, fontSize: 11, fontFamily: fonts.bold },
-  roleTextActive: { color: colors.background },
+  roleTextActive: { color: "#FFFFFF" },
   setting: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   settingTitle: { color: colors.text, fontSize: 13, fontFamily: fonts.bold },
   settingBody: { color: colors.textSecondary, fontSize: 10, marginTop: 2, maxWidth: 240 }

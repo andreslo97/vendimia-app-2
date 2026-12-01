@@ -8,9 +8,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { WebContentViewer, WebContentViewerHandle } from "@/components/WebContentViewer";
 import { BibleVersion, getBibleVersionById } from "@/services/bibleService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 
 export default function BibleViewerScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [version, setVersion] = useState<BibleVersion | null>(null);
@@ -137,11 +140,11 @@ export default function BibleViewerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   header: { paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 10, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.cardDark },
-  iconButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray },
+  iconButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray },
   titleWrap: { flex: 1 },
   title: { color: colors.text, fontSize: 16, fontWeight: "800" },
   webToolbar: {
@@ -156,14 +159,14 @@ const styles = StyleSheet.create({
   toolButton: {
     flex: 1,
     minHeight: 38,
-    borderRadius: 8,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 4,
     backgroundColor: colors.cardDark,
     borderWidth: 1,
-    borderColor: colors.line
+    borderColor: colors.gold
   },
   toolButtonDisabled: { opacity: 0.45 },
   toolText: { color: colors.text, fontSize: 11, fontWeight: "800" },

@@ -1,24 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Redirect, Tabs } from "expo-router";
-import { ActivityIndicator, View } from "react-native";
+import { Redirect, router, Tabs } from "expo-router";
+import { ActivityIndicator, ColorValue, View } from "react-native";
 
 import { useAuth } from "@/hooks/use-auth";
-import { colors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 
 type TabIconName = keyof typeof Ionicons.glyphMap;
 
 const tabIcon = (name: TabIconName) =>
-  function Icon({ color, size }: { color: string; size: number }) {
-    return <Ionicons name={name} color={color} size={size} />;
+  function Icon({ color, size }: { color: ColorValue; size: number }) {
+    return <Ionicons name={name} color={color as string} size={size} />;
   };
 
 export default function TabsLayout() {
   const { session, profile, loading } = useAuth();
+  const { colors: themeColors } = useTheme();
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
-        <ActivityIndicator color={colors.gold} />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: themeColors.background }}>
+        <ActivityIndicator color={themeColors.gold} />
       </View>
     );
   }
@@ -32,51 +33,42 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.gold,
-        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarActiveTintColor: themeColors.gold,
+        tabBarInactiveTintColor: themeColors.textSecondary,
+        tabBarActiveBackgroundColor: themeColors.orangeSoft,
         tabBarStyle: {
-          backgroundColor: colors.cardDark,
-          borderTopColor: colors.line
+          backgroundColor: themeColors.tabBar,
+          borderTopColor: themeColors.line,
+          height: 74,
+          paddingTop: 8,
+          paddingBottom: 10,
+          borderTopWidth: 1
         },
         tabBarLabelStyle: {
-          fontSize: 11
+          fontSize: 11,
+          fontWeight: "600"
+        },
+        tabBarItemStyle: {
+          borderRadius: 18,
+          marginHorizontal: 3,
+          marginVertical: 3
         }
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Inicio", tabBarIcon: tabIcon("home") }} />
-      <Tabs.Screen name="discipulado/index" options={{ title: "Discipulado", tabBarIcon: tabIcon("school") }} />
-      <Tabs.Screen name="prayer" options={{ title: "Oración", tabBarIcon: tabIcon("heart") }} />
-      <Tabs.Screen name="events" options={{ title: "Eventos", tabBarIcon: tabIcon("calendar") }} />
-      <Tabs.Screen name="more/index" options={{ title: "Más", tabBarIcon: tabIcon("menu") }} />
-      <Tabs.Screen name="more/info" options={{ href: null }} />
-      <Tabs.Screen name="more/profile" options={{ href: null }} />
-      <Tabs.Screen name="more/admin-notifications" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/index" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/home" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/home-song" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/devotional" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/events" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/users" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/leadership-schedule" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/weekly-songs" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/group-contacts" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/password-recovery" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/church" options={{ href: null }} />
-      <Tabs.Screen name="more/admin/system" options={{ href: null }} />
-      <Tabs.Screen name="more/appointments" options={{ href: null }} />
-      <Tabs.Screen name="more/appointment-responses" options={{ href: null }} />
-      <Tabs.Screen name="more/leadership-schedule" options={{ href: null }} />
-      <Tabs.Screen name="more/weekly-songs" options={{ href: null }} />
-      <Tabs.Screen name="more/group-contacts" options={{ href: null }} />
-      <Tabs.Screen name="more/giving" options={{ href: null }} />
-      <Tabs.Screen name="more/locations" options={{ href: null }} />
-
-      <Tabs.Screen name="discipulado/devocionales" options={{ href: null }} />
-      <Tabs.Screen name="discipulado/notas" options={{ href: null }} />
-      <Tabs.Screen name="discipulado/material/index" options={{ href: null }} />
-      <Tabs.Screen name="discipulado/material/[id]" options={{ href: null }} />
-      <Tabs.Screen name="discipulado/biblia/index" options={{ href: null }} />
-      <Tabs.Screen name="discipulado/biblia/[id]" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="discipulado" options={{ title: "Devocional", tabBarIcon: tabIcon("book-outline") }} />
+      <Tabs.Screen name="prayer" options={{ title: "Oración", tabBarIcon: tabIcon("flame-outline") }} />
+      <Tabs.Screen name="events" options={{ title: "Eventos", tabBarIcon: tabIcon("calendar-outline") }} />
+      <Tabs.Screen
+        listeners={{
+          tabPress: (event) => {
+            event.preventDefault();
+            router.replace("/(tabs)/more");
+          }
+        }}
+        name="more"
+        options={{ title: "Perfil", tabBarIcon: tabIcon("person-outline"), popToTopOnBlur: true }}
+      />
     </Tabs>
   );
 }

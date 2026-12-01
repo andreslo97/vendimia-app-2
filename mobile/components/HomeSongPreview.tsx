@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { ActivityIndicator, Alert, AppState, Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { HomeSongPreview as HomeSongPreviewData } from "@/services/homeService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
+import { useTheme } from "@/theme/theme";
 
 type Props = {
   song: HomeSongPreviewData;
@@ -17,6 +18,8 @@ const formatTime = (seconds: number) => {
 };
 
 export function HomeSongPreview({ song }: Props) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const player = useAudioPlayer(song.audio_preview_url, { updateInterval: 250 });
   const status = useAudioPlayerStatus(player);
   const stoppingRef = useRef(false);
@@ -115,8 +118,8 @@ export function HomeSongPreview({ song }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { minHeight: 86, borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 12, flexDirection: "row", alignItems: "center", gap: 11 },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  card: { minHeight: 94, borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 12, flexDirection: "row", alignItems: "center", gap: 11 },
   playButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   cover: { width: 46, height: 46, borderRadius: 8 },
   coverFallback: { width: 46, height: 46, borderRadius: 8, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },

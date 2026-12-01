@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/services/supabase";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 const vendimiaLogo = require("@/assets/vendimia-logo-orange.png");
@@ -54,6 +55,8 @@ const getPasswordUpdateErrorMessage = (error: unknown) => {
 };
 
 export default function ResetPasswordScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { updatePassword, signOut } = useAuth();
   const processedUrlRef = useRef<string | null>(null);
   const [password, setPassword] = useState("");
@@ -209,7 +212,7 @@ export default function ResetPasswordScreen() {
               {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
 
               <Pressable disabled={submitting} onPress={onSubmit} style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, submitting && styles.buttonDisabled]}>
-                {submitting ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Guardar contraseña</Text>}
+                {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Guardar contraseña</Text>}
               </Pressable>
             </>
           ) : (
@@ -229,7 +232,7 @@ export default function ResetPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background
@@ -284,7 +287,7 @@ const styles = StyleSheet.create({
     minHeight: 112,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     backgroundColor: colors.cardDark,
     alignItems: "center",
     justifyContent: "center"
@@ -293,7 +296,7 @@ const styles = StyleSheet.create({
     minHeight: 180,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     backgroundColor: colors.cardDark,
     alignItems: "center",
     justifyContent: "center",
@@ -311,7 +314,7 @@ const styles = StyleSheet.create({
     minHeight: 54,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     backgroundColor: colors.cardDark,
     flexDirection: "row",
     alignItems: "center",
@@ -339,7 +342,7 @@ const styles = StyleSheet.create({
     opacity: 0.72
   },
   buttonText: {
-    color: colors.background,
+    color: "#FFFFFF",
     fontSize: 16,
     fontFamily: fonts.black
   },

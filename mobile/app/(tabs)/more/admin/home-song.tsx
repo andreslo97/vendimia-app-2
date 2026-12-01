@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,7 +22,8 @@ import {
   getAdminHomeFeaturedSong,
   saveAdminHomeFeaturedSong
 } from "@/services/adminService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 
 const emptySong = (): Omit<AdminHomeFeaturedSong, "id"> => ({
@@ -36,6 +37,8 @@ const emptySong = (): Omit<AdminHomeFeaturedSong, "id"> => ({
 });
 
 export default function AdminHomeSongScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { profile } = useAuth();
   const [song, setSong] = useState<Omit<AdminHomeFeaturedSong, "id"> & { id?: number }>(emptySong());
@@ -161,7 +164,7 @@ export default function AdminHomeSongScreen() {
             />
           </View>
           <Pressable disabled={saving} onPress={save} style={[styles.button, saving && styles.disabled]}>
-            {saving ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Guardar canción pública</Text>}
+            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Guardar canción pública</Text>}
           </Pressable>
         </View>
 
@@ -174,23 +177,23 @@ export default function AdminHomeSongScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 28, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  section: { padding: 16, gap: 12, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  input: { minHeight: 52, borderRadius: 8, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 14, fontFamily: fonts.regular },
+  section: { padding: 16, gap: 12, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  input: { minHeight: 52, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, color: colors.text, paddingHorizontal: 14, fontFamily: fonts.regular },
   setting: { minHeight: 60, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 14 },
   settingCopy: { flex: 1, gap: 3 },
   settingText: { color: colors.text, fontFamily: fonts.semiBold },
   settingDescription: { color: colors.textSecondary, fontSize: 11, lineHeight: 16, fontFamily: fonts.regular },
-  button: { minHeight: 52, borderRadius: 8, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 52, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.6 },
-  buttonText: { color: colors.background, fontFamily: fonts.extraBold },
-  note: { borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, padding: 14, flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  buttonText: { color: "#FFFFFF", fontFamily: fonts.extraBold },
+  note: { borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.cardDark, padding: 14, flexDirection: "row", alignItems: "flex-start", gap: 10 },
   noteText: { flex: 1, color: colors.textSecondary, fontSize: 12, lineHeight: 18, fontFamily: fonts.regular }
 });

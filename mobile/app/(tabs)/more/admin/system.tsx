@@ -1,18 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
 import { getAdminSystemStats } from "@/services/adminService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 import { runRefresh } from "@/utils/refresh";
 
 type Stats = Awaited<ReturnType<typeof getAdminSystemStats>>;
 
 export default function AdminSystemScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { profile } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
@@ -52,18 +55,18 @@ export default function AdminSystemScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 6 },
   title: { color: colors.text, fontSize: 28, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  card: { width: "48%", minHeight: 130, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 15, gap: 8, justifyContent: "center" },
+  card: { width: "48%", minHeight: 130, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 15, gap: 8, justifyContent: "center" },
   value: { color: colors.text, fontSize: 30, fontFamily: fonts.black },
   label: { color: colors.textSecondary, fontSize: 12, lineHeight: 17, fontFamily: fonts.medium },
-  alert: { borderRadius: 8, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.cardDark, padding: 14, flexDirection: "row", gap: 10, alignItems: "center" },
+  alert: { borderRadius: 18, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.cardDark, padding: 14, flexDirection: "row", gap: 10, alignItems: "center" },
   alertText: { flex: 1, color: colors.text, fontSize: 13, lineHeight: 19 }
 });

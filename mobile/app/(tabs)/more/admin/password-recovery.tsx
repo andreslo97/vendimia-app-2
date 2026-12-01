@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -21,7 +21,8 @@ import {
   PasswordRecoveryRequest,
   rejectPasswordRecoveryRequest
 } from "@/services/passwordRecoveryService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 import { formatColombiaDateTime } from "@/utils/colombiaDateTime";
 
@@ -34,6 +35,8 @@ const statusLabels: Record<PasswordRecoveryRequest["status"], string> = {
 };
 
 export default function AdminPasswordRecoveryScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const { profile } = useAuth();
   const [requests, setRequests] = useState<PasswordRecoveryRequest[]>([]);
@@ -205,10 +208,10 @@ export default function AdminPasswordRecoveryScreen() {
                       style={[styles.approveButton, processing && styles.buttonDisabled]}
                     >
                       {processing ? (
-                        <ActivityIndicator color={colors.background} />
+                        <ActivityIndicator color="#FFFFFF" />
                       ) : (
                         <>
-                          <Ionicons name="key" color={colors.background} size={18} />
+                          <Ionicons name="key" color="#FFFFFF" size={18} />
                           <Text style={styles.approveText}>Generar código</Text>
                         </>
                       )}
@@ -237,17 +240,17 @@ export default function AdminPasswordRecoveryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   restricted: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", gap: 12 },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   header: { gap: 7 },
   title: { color: colors.text, fontSize: 28, lineHeight: 34, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  card: { borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, padding: 15, gap: 13 },
+  card: { borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.cardDark, padding: 15, gap: 13 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 11 },
-  personIcon: { width: 42, height: 42, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray },
+  personIcon: { width: 42, height: 42, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray },
   cardHeaderText: { flex: 1, gap: 2 },
   personName: { color: colors.text, fontSize: 16, fontFamily: fonts.extraBold },
   status: { color: colors.gold, fontSize: 12, fontFamily: fonts.bold },
@@ -257,11 +260,11 @@ const styles = StyleSheet.create({
   verificationRow: { minHeight: 46, flexDirection: "row", alignItems: "center", gap: 10 },
   verificationText: { flex: 1, color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: fonts.medium },
   actions: { flexDirection: "row", gap: 10 },
-  approveButton: { flex: 1, minHeight: 48, borderRadius: 8, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
-  approveText: { color: colors.background, fontSize: 13, fontFamily: fonts.black },
-  rejectButton: { minWidth: 104, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
+  approveButton: { flex: 1, minHeight: 48, borderRadius: 18, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  approveText: { color: "#FFFFFF", fontSize: 13, fontFamily: fonts.black },
+  rejectButton: { minWidth: 104, minHeight: 48, borderRadius: 18, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
   rejectText: { color: colors.danger, fontSize: 13, fontFamily: fonts.bold },
   buttonDisabled: { opacity: 0.65 },
-  empty: { minHeight: 150, borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, alignItems: "center", justifyContent: "center", gap: 10, padding: 20 },
+  empty: { minHeight: 150, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.cardDark, alignItems: "center", justifyContent: "center", gap: 10, padding: 20 },
   emptyText: { color: colors.textSecondary, fontSize: 14, fontFamily: fonts.medium, textAlign: "center" }
 });

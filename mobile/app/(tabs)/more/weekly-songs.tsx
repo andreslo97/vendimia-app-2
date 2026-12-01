@@ -1,15 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getWeeklySongsData, WeeklySongsData } from "@/services/weeklySongsService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 import { runRefresh } from "@/utils/refresh";
 
 export default function WeeklySongsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<WeeklySongsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -57,7 +60,7 @@ export default function WeeklySongsScreen() {
       {data?.header ? (
         <View style={styles.header}>
           <View style={styles.headerIcon}>
-            <Ionicons name="musical-notes" color={colors.background} size={24} />
+            <Ionicons name="musical-notes" color="#FFFFFF" size={24} />
           </View>
           <View style={styles.headerText}>
             {data.header.week_label ? <Text style={styles.weekLabel}>{data.header.week_label}</Text> : null}
@@ -103,28 +106,28 @@ export default function WeeklySongsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, flexDirection: "row", alignItems: "flex-start", gap: 14 },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, flexDirection: "row", alignItems: "flex-start", gap: 14 },
   headerIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   headerText: { flex: 1, gap: 5 },
   weekLabel: { color: colors.gold, fontSize: 13, fontFamily: fonts.bold },
   title: { color: colors.text, fontSize: 28, lineHeight: 32, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },
   list: { gap: 12 },
-  songCard: { minHeight: 92, borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 14, flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  songCard: { minHeight: 92, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 14, flexDirection: "row", alignItems: "flex-start", gap: 12 },
   songNumber: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
   songNumberText: { color: colors.gold, fontSize: 14, fontFamily: fonts.black },
   songContent: { flex: 1, gap: 4 },
   songTitle: { color: colors.text, fontSize: 17, lineHeight: 21, fontFamily: fonts.extraBold },
   artist: { color: colors.textSecondary, fontSize: 13, fontFamily: fonts.medium },
-  keyBadge: { alignSelf: "flex-start", marginTop: 3, borderRadius: 999, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 9, paddingVertical: 5, flexDirection: "row", alignItems: "center", gap: 5 },
+  keyBadge: { alignSelf: "flex-start", marginTop: 3, borderRadius: 999, borderWidth: 1, borderColor: colors.gold, paddingHorizontal: 9, paddingVertical: 5, flexDirection: "row", alignItems: "center", gap: 5 },
   keyText: { color: colors.gold, fontSize: 11, fontFamily: fonts.bold },
   notes: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: fonts.regular, marginTop: 3 },
-  linkButton: { width: 42, height: 42, borderRadius: 8, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
-  empty: { minHeight: 150, borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, alignItems: "center", justifyContent: "center", padding: 24, gap: 10 },
+  linkButton: { width: 42, height: 42, borderRadius: 18, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
+  empty: { minHeight: 150, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.cardDark, alignItems: "center", justifyContent: "center", padding: 24, gap: 10 },
   emptyText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, textAlign: "center", fontFamily: fonts.regular }
 });

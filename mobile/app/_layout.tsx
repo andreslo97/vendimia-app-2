@@ -11,12 +11,13 @@ import * as Notifications from "expo-notifications";
 import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
-import { ActivityIndicator, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Text, TextInput, useColorScheme, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider } from "@/hooks/use-auth";
-import { colors } from "@/theme/colors";
+import { darkColors, lightColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
+import { ThemeProvider, useTheme } from "@/theme/theme";
 
 const defaultTextProps = Text as typeof Text & {
   defaultProps?: { style?: unknown };
@@ -33,7 +34,7 @@ defaultTextProps.defaultProps = {
 
 defaultInputProps.defaultProps = {
   ...defaultInputProps.defaultProps,
-  placeholderTextColor: colors.textSecondary,
+  placeholderTextColor: "#8E8176",
   style: [{ fontFamily: fonts.regular }, defaultInputProps.defaultProps?.style]
 };
 
@@ -60,7 +61,20 @@ function NotificationNavigation() {
   return null;
 }
 
+function AppLayout() {
+  const { colors: themeColors, resolvedTheme } = useTheme();
+  return (
+    <AuthProvider>
+      <StatusBar style={resolvedTheme === "dark" ? "light" : "dark"} />
+      <NotificationNavigation />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: themeColors.background } }} />
+    </AuthProvider>
+  );
+}
+
 export default function RootLayout() {
+  const systemTheme = useColorScheme();
+  const bootstrapColors = systemTheme === "dark" ? darkColors : lightColors;
   const [fontsLoaded] = useFonts({
     Montserrat_400Regular,
     Montserrat_500Medium,
@@ -72,24 +86,17 @@ export default function RootLayout() {
 
   if (!fontsLoaded) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
-        <ActivityIndicator color={colors.gold} />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: bootstrapColors.background }}>
+        <ActivityIndicator color={bootstrapColors.gold} />
       </View>
     );
   }
 
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <StatusBar style="light" />
-        <NotificationNavigation />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background }
-          }}
-        />
-      </AuthProvider>
+      <ThemeProvider>
+        <AppLayout />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

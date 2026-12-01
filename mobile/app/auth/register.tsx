@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { Link, Redirect, router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { useAuth } from "@/hooks/use-auth";
 import { getPhoneCountryCodes, normalizePhoneNumber, PhoneCountryCode } from "@/services/phoneCountryService";
-import { colors } from "@/theme/colors";
+import { AppColors } from "@/theme/colors";
+import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
 import { getRegisterErrorMessage } from "@/utils/auth-errors";
 
@@ -19,6 +20,8 @@ const normalizeFullName = (value: string) => value.trim().replace(/\s+/g, " ");
 const isValidFullName = (value: string) => normalizeFullName(value).split(" ").length >= 2;
 
 export default function RegisterScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { signUp, session, profile, loading } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -198,7 +201,7 @@ export default function RegisterScreen() {
           {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
           {successMessage ? <Text style={styles.successText}>{successMessage}</Text> : null}
           <Pressable disabled={submitting} onPress={onSubmit} style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, submitting && styles.buttonDisabled]}>
-            {submitting ? <ActivityIndicator color={colors.background} /> : <Text style={styles.buttonText}>Crear cuenta</Text>}
+            {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Crear cuenta</Text>}
           </Pressable>
           <View style={styles.loginRow}>
             <Text style={styles.loginText}>¿Ya tienes cuenta?</Text>
@@ -235,7 +238,7 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background
@@ -296,7 +299,7 @@ const styles = StyleSheet.create({
     height: 82,
     borderRadius: 41,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     backgroundColor: colors.cardDark,
     alignItems: "center",
     justifyContent: "center"
@@ -315,7 +318,7 @@ const styles = StyleSheet.create({
     minHeight: 54,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     backgroundColor: colors.cardDark,
     flexDirection: "row",
     alignItems: "center",
@@ -338,7 +341,7 @@ const styles = StyleSheet.create({
     minHeight: 38,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     backgroundColor: colors.background,
     flexDirection: "row",
     alignItems: "center",
@@ -357,9 +360,9 @@ const styles = StyleSheet.create({
     padding: 22
   },
   modalPanel: {
-    borderRadius: 8,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.gold,
     backgroundColor: colors.cardDark,
     padding: 14,
     gap: 6
@@ -375,7 +378,7 @@ const styles = StyleSheet.create({
   },
   countryOption: {
     minHeight: 48,
-    borderRadius: 8,
+    borderRadius: 18,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -407,7 +410,7 @@ const styles = StyleSheet.create({
     opacity: 0.72
   },
   buttonText: {
-    color: colors.background,
+    color: "#FFFFFF",
     fontSize: 16,
     fontFamily: fonts.black
   },

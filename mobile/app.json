@@ -2,11 +2,11 @@
   "expo": {
     "name": "Iglesia Vendimia Internacional",
     "slug": "vendimia-app-2",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "default",
     "icon": "./assets/vendimia-logo-orange.png",
     "scheme": "vendimiaapp",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -17,7 +17,6 @@
     "android": {
       "package": "com.vendimia.app2",
       "googleServicesFile": "./google-services.json",
-      "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "resize",
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
