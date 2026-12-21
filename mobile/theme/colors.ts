@@ -1,8 +1,8 @@
 export const lightColors = {
-  background: "#F4F0E5", cardDark: "#FFFCF5", cardGray: "#EAE5DA",
+  background: "#F3F0E7", cardDark: "#FBFAF6", cardGray: "#E8E5DC",
   gold: "#F47A27", orange: "#F47A27", orangeSoft: "#FDE4D2", amber: "#C65213",
   text: "#292927", textSecondary: "#65625C", line: "rgba(41,41,39,0.12)",
-  danger: "#C93F3F", overlay: "rgba(28,27,24,0.46)", tabBar: "rgba(255,252,245,0.98)"
+  danger: "#C93F3F", overlay: "rgba(28,27,24,0.46)", tabBar: "rgba(251,250,246,0.98)"
 } as const;
 
 export const darkColors = {
