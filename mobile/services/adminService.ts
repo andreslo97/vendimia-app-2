@@ -116,6 +116,7 @@ export type AdminChurchGroupContact = {
   notes: string | null;
   sort_order: number;
   is_active: boolean;
+  location_id?: number | null;
 };
 
 export const logAdminAction = async (
@@ -486,7 +487,7 @@ export const saveAdminHomeFeaturedSong = async (
 };
 
 export const getAdminChurchGroupContacts = async () => {
-  const [headerResult, contactsResult] = await Promise.all([
+  const [headerResult, currentContacts] = await Promise.all([
     supabase
       .from("church_group_contacts_header")
       .select("id,menu_title,screen_title,subtitle,is_active")
@@ -495,10 +496,13 @@ export const getAdminChurchGroupContacts = async () => {
       .maybeSingle(),
     supabase
       .from("church_group_contacts")
-      .select("id,group_name,contact_name,email,phone,notes,sort_order,is_active")
+      .select("id,group_name,contact_name,email,phone,notes,location_id,sort_order,is_active")
       .order("sort_order", { ascending: true })
       .order("id", { ascending: true })
   ]);
+  const contactsResult = currentContacts.error
+    ? await supabase.from("church_group_contacts").select("id,group_name,contact_name,email,phone,notes,sort_order,is_active").order("sort_order", { ascending: true }).order("id", { ascending: true })
+    : currentContacts;
 
   if (headerResult.error) throw headerResult.error;
   if (contactsResult.error) throw contactsResult.error;
@@ -542,6 +546,7 @@ export const saveAdminChurchGroupContact = async (
     email: contact.email?.trim() || null,
     phone: contact.phone?.trim() || null,
     notes: contact.notes?.trim() || null,
+    location_id: contact.location_id ?? null,
     sort_order: contact.sort_order,
     is_active: contact.is_active,
     updated_at: new Date().toISOString()

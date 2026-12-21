@@ -5,6 +5,8 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View, 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { supabase } from "@/services/supabase";
+import { useAuth } from "@/hooks/use-auth";
+import { getPreferredChurchLocation } from "@/services/churchPreferenceService";
 import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
 import { useTheme } from "@/theme/theme";
@@ -16,14 +18,24 @@ export default function NotificationsScreen() {
   const insets = useSafeAreaInsets();
   const { colors, resolvedTheme } = useTheme();
   const styles = useMemo(() => createStyles(colors, resolvedTheme), [colors, resolvedTheme]);
+  const { user } = useAuth();
   const [items, setItems] = useState<UserNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = async () => {
-    const { data, error } = await supabase.from("notifications").select("id,title,body,notification_type,sent_at,created_at").not("sent_at", "is", null).order("sent_at", { ascending: false }).limit(10);
-    if (error) throw error;
-    setItems((data ?? []) as UserNotification[]);
+    const locationId = user?.id ? await getPreferredChurchLocation(user.id) : null;
+    let current = supabase.from("notifications").select("id,title,body,notification_type,sent_at,created_at,location_id").not("sent_at", "is", null);
+    if (locationId) current = current.or(`location_id.is.null,location_id.eq.${locationId}`);
+    else current = current.is("location_id", null);
+    const result = await current.order("sent_at", { ascending: false }).limit(10);
+    if (!result.error) {
+      setItems((result.data ?? []) as UserNotification[]);
+      return;
+    }
+    const legacy = await supabase.from("notifications").select("id,title,body,notification_type,sent_at,created_at").not("sent_at", "is", null).order("sent_at", { ascending: false }).limit(10);
+    if (legacy.error) throw legacy.error;
+    setItems((legacy.data ?? []) as UserNotification[]);
   };
 
   useEffect(() => { load().catch(() => setItems([])).finally(() => setLoading(false)); }, []);

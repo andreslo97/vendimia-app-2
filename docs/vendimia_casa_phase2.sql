@@ -38,6 +38,27 @@ create index if not exists notifications_location_idx on public.notifications (l
 
 grant update (preferred_location_id) on public.profiles to authenticated;
 
+drop policy if exists "notifications_select_audience" on public.notifications;
+create policy "notifications_select_audience"
+on public.notifications for select to authenticated
+using (
+  sent_at is not null
+  and (
+    target_role is null
+    or exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and p.role = notifications.target_role
+    )
+  )
+  and (
+    location_id is null
+    or exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and p.preferred_location_id = notifications.location_id
+    )
+  )
+);
+
 -- Valores iniciales sugeridos. Revisa los nombres reales antes de ejecutar cambios manuales adicionales.
 update public.church_locations
 set timezone = case

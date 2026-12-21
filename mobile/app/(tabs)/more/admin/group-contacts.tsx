@@ -18,6 +18,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
+import { ChurchLocation, getChurchLocationsData } from "@/services/churchLocationsService";
 import {
   AdminChurchGroupContact,
   AdminChurchGroupContactsHeader,
@@ -44,7 +45,8 @@ const emptyContact = (sortOrder: number): Omit<AdminChurchGroupContact, "id"> =>
   phone: "",
   notes: "",
   sort_order: sortOrder,
-  is_active: true
+  is_active: true,
+  location_id: null
 });
 
 export default function AdminGroupContactsScreen() {
@@ -60,6 +62,7 @@ export default function AdminGroupContactsScreen() {
   const [savingHeader, setSavingHeader] = useState(false);
   const [savingContact, setSavingContact] = useState(false);
   const [changingContactId, setChangingContactId] = useState<number | null>(null);
+  const [locations, setLocations] = useState<ChurchLocation[]>([]);
 
   const load = async () => {
     const data = await getAdminChurchGroupContacts();
@@ -72,6 +75,7 @@ export default function AdminGroupContactsScreen() {
     load()
       .catch((error) => Alert.alert("Error", error instanceof Error ? error.message : "No fue posible cargar los contactos."))
       .finally(() => setLoading(false));
+    getChurchLocationsData().then((data) => setLocations(data.locations)).catch(() => undefined);
   }, []);
 
   const saveHeader = async () => {
@@ -264,6 +268,11 @@ export default function AdminGroupContactsScreen() {
             textAlignVertical="top"
             value={contactForm.notes ?? ""}
           />
+          <Text style={styles.helperText}>Sede del grupo</Text>
+          <View style={styles.locationOptions}>
+            <Pressable onPress={() => setContactForm({ ...contactForm, location_id: null })} style={[styles.locationOption, contactForm.location_id == null && styles.locationOptionActive]}><Text style={[styles.locationOptionText, contactForm.location_id == null && styles.locationOptionTextActive]}>Todas</Text></Pressable>
+            {locations.map((location) => { const active = contactForm.location_id === location.id; return <Pressable key={location.id} onPress={() => setContactForm({ ...contactForm, location_id: location.id })} style={[styles.locationOption, active && styles.locationOptionActive]}><Text style={[styles.locationOptionText, active && styles.locationOptionTextActive]}>{location.name}</Text></Pressable>; })}
+          </View>
           <View style={styles.setting}>
             <Text style={styles.settingText}>Contacto visible</Text>
             <Switch
@@ -335,6 +344,11 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   section: { padding: 16, gap: 12, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
   helperText: { color: colors.textSecondary, fontSize: 12, lineHeight: 18, fontFamily: fonts.regular },
+  locationOptions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  locationOption: { minHeight: 38, borderRadius: 999, paddingHorizontal: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background },
+  locationOptionActive: { borderColor: colors.gold, backgroundColor: colors.gold },
+  locationOptionText: { color: colors.text, fontSize: 10, fontFamily: fonts.bold },
+  locationOptionTextActive: { color: "#FFFFFF" },
   input: { minHeight: 50, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, color: colors.text, paddingHorizontal: 13, fontFamily: fonts.regular },
   smallArea: { minHeight: 78, paddingTop: 13 },
   row: { flexDirection: "row", gap: 10 },

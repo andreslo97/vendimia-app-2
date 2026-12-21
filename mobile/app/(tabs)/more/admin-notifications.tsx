@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, Re
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
+import { ChurchLocation, getChurchLocationsData } from "@/services/churchLocationsService";
 import { supabase } from "@/services/supabase";
 import { AppColors } from "@/theme/colors";
 import { useTheme } from "@/theme/theme";
@@ -19,6 +20,7 @@ type NotificationRow = {
   notification_type: string;
   sent_at: string | null;
   created_at: string;
+  location_id?: number | null;
 };
 
 type NotificationMasterRow = {
@@ -101,6 +103,8 @@ export default function AdminNotificationsScreen() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [targetRole, setTargetRole] = useState<string | null>(null);
+  const [targetLocationId, setTargetLocationId] = useState<number | null>(null);
+  const [locations, setLocations] = useState<ChurchLocation[]>([]);
   const [sending, setSending] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [notifications, setNotifications] = useState<NotificationRow[]>([]);
@@ -110,7 +114,7 @@ export default function AdminNotificationsScreen() {
   const loadNotifications = async () => {
     const { data } = await supabase
       .from("notifications")
-      .select("id,title,body,target_role,notification_type,sent_at,created_at")
+      .select("id,title,body,target_role,notification_type,sent_at,created_at,location_id")
       .order("created_at", { ascending: false })
       .limit(12);
 
@@ -130,6 +134,7 @@ export default function AdminNotificationsScreen() {
 
   useEffect(() => {
     Promise.all([loadNotifications(), loadMasterNotifications()]).catch(() => undefined);
+    getChurchLocationsData().then((data) => setLocations(data.locations)).catch(() => undefined);
   }, []);
 
   const refresh = async () => {
@@ -149,7 +154,8 @@ export default function AdminNotificationsScreen() {
         body: {
           title: title.trim(),
           body: body.trim(),
-          targetRole
+          targetRole,
+          targetLocationId
         }
       });
 
@@ -241,6 +247,17 @@ export default function AdminNotificationsScreen() {
           })}
         </View>
 
+        <Text style={styles.fieldLabel}>Sede destinataria</Text>
+        <View style={styles.roles}>
+          <Pressable onPress={() => setTargetLocationId(null)} style={[styles.rolePill, targetLocationId === null && styles.rolePillActive]}>
+            <Text style={[styles.roleText, targetLocationId === null && styles.roleTextActive]}>Todas las sedes</Text>
+          </Pressable>
+          {locations.map((location) => {
+            const active = targetLocationId === location.id;
+            return <Pressable key={location.id} onPress={() => setTargetLocationId(location.id)} style={[styles.rolePill, active && styles.rolePillActive]}><Text style={[styles.roleText, active && styles.roleTextActive]}>{location.name}</Text></Pressable>;
+          })}
+        </View>
+
         <Pressable disabled={sending} onPress={sendNotification} style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, sending && styles.buttonDisabled]}>
           {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Enviar notificación</Text>}
         </Pressable>
@@ -280,7 +297,7 @@ export default function AdminNotificationsScreen() {
               <Text style={styles.notificationTitle}>{notification.title}</Text>
               <Text style={styles.notificationBody}>{notification.body}</Text>
               <Text style={styles.notificationMeta}>
-                {notification.target_role ? `Rol: ${notification.target_role}` : "Todos"} · {notification.notification_type}
+                {notification.target_role ? `Rol: ${notification.target_role}` : "Todos los roles"} · {notification.location_id ? locations.find((location) => location.id === notification.location_id)?.name ?? "Sede específica" : "Todas las sedes"} · {notification.notification_type}
               </Text>
             </View>
           ))
@@ -304,6 +321,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   section: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 12 },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
   sectionDescription: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, fontFamily: fonts.regular },
+  fieldLabel: { color: colors.text, fontSize: 12, fontFamily: fonts.bold },
   input: { minHeight: 52, borderRadius: 16, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.background, color: colors.text, paddingHorizontal: 14, fontFamily: fonts.regular },
   textArea: { minHeight: 110, paddingTop: 14 },
   roles: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

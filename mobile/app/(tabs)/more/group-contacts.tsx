@@ -5,6 +5,9 @@ import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Styl
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChurchGroupContactsData, getChurchGroupContactsData } from "@/services/churchGroupContactsService";
+import { useAuth } from "@/hooks/use-auth";
+import { getPreferredChurchLocation } from "@/services/churchPreferenceService";
+import { getChurchLocationsData } from "@/services/churchLocationsService";
 import { AppColors } from "@/theme/colors";
 import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
@@ -14,15 +17,29 @@ export default function GroupContactsScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const [data, setData] = useState<ChurchGroupContactsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [preferredLocationId, setPreferredLocationId] = useState<number | null>(null);
+  const [preferredLocationName, setPreferredLocationName] = useState<string | null>(null);
+  const [showAllLocations, setShowAllLocations] = useState(false);
 
   const load = async () => setData(await getChurchGroupContactsData());
 
   useEffect(() => {
     load().finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    Promise.all([getPreferredChurchLocation(user.id), getChurchLocationsData()]).then(([locationId, locations]) => {
+      setPreferredLocationId(locationId);
+      setPreferredLocationName(locations.locations.find((location) => location.id === locationId)?.name ?? null);
+    }).catch(() => undefined);
+  }, [user?.id]);
+
+  const visibleContacts = data?.contacts.filter((contact) => showAllLocations || !preferredLocationId || contact.location_id == null || contact.location_id === preferredLocationId) ?? [];
 
   const refresh = async () => {
     setRefreshing(true);
@@ -65,9 +82,17 @@ export default function GroupContactsScreen() {
         </View>
       ) : null}
 
-      {data?.contacts.length ? (
+      {preferredLocationId && preferredLocationName ? (
+        <Pressable onPress={() => setShowAllLocations((current) => !current)} style={styles.locationFilter}>
+          <Ionicons color={colors.gold} name={showAllLocations ? "globe-outline" : "location-outline"} size={18} />
+          <Text style={styles.locationFilterText}>{showAllLocations ? "Grupos de todas las sedes" : `Mi sede: ${preferredLocationName}`}</Text>
+          <Text style={styles.locationFilterAction}>{showAllLocations ? "Usar mi sede" : "Ver todas"}</Text>
+        </Pressable>
+      ) : null}
+
+      {visibleContacts.length ? (
         <View style={styles.list}>
-          {data.contacts.map((contact) => (
+          {visibleContacts.map((contact) => (
             <View key={contact.id} style={styles.card}>
               <View style={styles.cardTop}>
                 <View style={styles.iconBubble}>
@@ -119,6 +144,9 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   title: { color: colors.text, fontSize: 31, lineHeight: 36, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: fonts.medium },
   list: { gap: 12 },
+  locationFilter: { minHeight: 50, paddingHorizontal: 14, borderRadius: 18, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  locationFilterText: { flex: 1, color: colors.text, fontSize: 11, fontFamily: fonts.bold },
+  locationFilterAction: { color: colors.gold, fontSize: 10, fontFamily: fonts.extraBold },
   card: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 13 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   iconBubble: { width: 42, height: 42, borderRadius: 16, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },

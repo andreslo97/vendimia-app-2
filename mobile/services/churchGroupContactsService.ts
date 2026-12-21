@@ -13,6 +13,7 @@ export type ChurchGroupContact = {
   email: string | null;
   phone: string | null;
   notes: string | null;
+  location_id?: number | null;
 };
 
 export type ChurchGroupContactsData = {
@@ -38,18 +39,24 @@ export async function getChurchGroupContactsHeader() {
 }
 
 export async function getChurchGroupContactsData(): Promise<ChurchGroupContactsData> {
-  const [header, contacts] = await Promise.all([
-    getChurchGroupContactsHeader(),
-    supabase
+  const currentContacts = await supabase
+    .from("church_group_contacts")
+    .select("id,group_name,contact_name,email,phone,notes,location_id")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
+    .order("id", { ascending: true });
+  const contacts = currentContacts.error
+    ? await supabase
       .from("church_group_contacts")
       .select("id,group_name,contact_name,email,phone,notes")
       .eq("is_active", true)
       .order("sort_order", { ascending: true })
       .order("id", { ascending: true })
-  ]);
+    : currentContacts;
+  const header = await getChurchGroupContactsHeader();
 
   return {
     header,
-    contacts: unwrap(contacts) ?? []
+    contacts: (unwrap(contacts) ?? []) as ChurchGroupContact[]
   };
 }
