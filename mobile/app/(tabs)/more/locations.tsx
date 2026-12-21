@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState, useMemo } from "react";
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChurchLocationsData, getChurchLocationsData } from "@/services/churchLocationsService";
@@ -27,11 +27,6 @@ export default function ChurchLocationsScreen() {
   const refresh = async () => {
     setRefreshing(true);
     await runRefresh(load).finally(() => setRefreshing(false));
-  };
-
-  const openMaps = async (url?: string | null) => {
-    if (!url) return;
-    await Linking.openURL(url);
   };
 
   if (loading) {
@@ -64,7 +59,7 @@ export default function ChurchLocationsScreen() {
       {data?.locations.length ? (
         <View style={styles.list}>
           {data.locations.map((location, index) => (
-            <View key={location.id} style={styles.card}>
+            <Pressable key={location.id} onPress={() => router.push(`/(tabs)/more/location/${location.id}` as never)} style={styles.card}>
               <View style={styles.cardTop}>
                 <Text style={styles.locationNumber}>{String(index + 1).padStart(2, "0")}</Text>
                 <View style={styles.cardTitleWrap}>
@@ -90,13 +85,11 @@ export default function ChurchLocationsScreen() {
                 </View>
               ) : null}
 
-              {location.maps_url ? (
-                <Pressable onPress={() => openMaps(location.maps_url)} style={styles.mapButton}>
-                  <Text style={styles.mapButtonText}>Cómo llegar</Text>
-                  <Ionicons name="navigate-outline" color="#FFFFFF" size={17} />
-                </Pressable>
-              ) : null}
-            </View>
+              <View style={styles.mapButton}>
+                <Text style={styles.mapButtonText}>Ver sede</Text>
+                <Ionicons name="arrow-forward" color="#FFFFFF" size={17} />
+              </View>
+            </Pressable>
           ))}
         </View>
       ) : null}

@@ -6,6 +6,8 @@ import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform,
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
+import { getPreferredChurchLocation, updatePreferredChurchLocation } from "@/services/churchPreferenceService";
+import { ChurchLocation, getChurchLocationsData } from "@/services/churchLocationsService";
 import { getPhoneCountryCodes, normalizePhoneNumber, PhoneCountryCode } from "@/services/phoneCountryService";
 import { supabase } from "@/services/supabase";
 import { AppColors } from "@/theme/colors";
@@ -50,6 +52,9 @@ export default function ProfileScreen() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [locations, setLocations] = useState<ChurchLocation[]>([]);
+  const [preferredLocationId, setPreferredLocationId] = useState<number | null>(null);
+  const [savingLocation, setSavingLocation] = useState(false);
 
   const selectedCountry = phoneCountryCodes.find(
     (country) => country.country_code === phoneCountryCode
@@ -70,6 +75,31 @@ export default function ProfileScreen() {
       })
       .catch(() => undefined);
   }, [profile?.phone_country_code]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    Promise.all([getChurchLocationsData(), getPreferredChurchLocation(user.id)])
+      .then(([locationData, preferredId]) => {
+        setLocations(locationData.locations);
+        setPreferredLocationId(preferredId);
+      })
+      .catch(() => undefined);
+  }, [user?.id]);
+
+  const selectPreferredLocation = async (locationId: number | null) => {
+    if (!user?.id || savingLocation) return;
+    const previous = preferredLocationId;
+    setPreferredLocationId(locationId);
+    try {
+      setSavingLocation(true);
+      await updatePreferredChurchLocation(user.id, locationId);
+    } catch {
+      setPreferredLocationId(previous);
+      Alert.alert("Configuración pendiente", "Ejecuta la migración de Vendimia Casa en Supabase antes de guardar tu sede principal.");
+    } finally {
+      setSavingLocation(false);
+    }
+  };
 
   const loadChangeLogs = async () => {
     const { data, error } = await supabase
@@ -222,6 +252,35 @@ export default function ProfileScreen() {
             })}
           </View>
         </View>
+
+        {locations.length ? (
+          <View style={styles.section}>
+            <View style={styles.appearanceHeader}>
+              <View style={[styles.appearanceIcon, { backgroundColor: colors.orangeSoft }]}>
+                <Ionicons name="location-outline" color={colors.gold} size={20} />
+              </View>
+              <View style={styles.appearanceCopy}>
+                <Text style={styles.sectionTitle}>Mi sede</Text>
+                <Text style={styles.appearanceDescription}>Personaliza eventos, horarios y avisos. Puedes seguir viendo el contenido de todas las sedes.</Text>
+              </View>
+            </View>
+            <View style={styles.locationOptions}>
+              <Pressable disabled={savingLocation} onPress={() => selectPreferredLocation(null)} style={[styles.locationOption, preferredLocationId === null && styles.locationOptionActive]}>
+                <Ionicons color={preferredLocationId === null ? "#FFFFFF" : colors.gold} name="globe-outline" size={18} />
+                <Text style={[styles.locationOptionText, preferredLocationId === null && styles.locationOptionTextActive]}>Todas</Text>
+              </Pressable>
+              {locations.map((location) => {
+                const active = preferredLocationId === location.id;
+                return (
+                  <Pressable disabled={savingLocation} key={location.id} onPress={() => selectPreferredLocation(location.id)} style={[styles.locationOption, active && styles.locationOptionActive]}>
+                    <Ionicons color={active ? "#FFFFFF" : colors.gold} name="location-outline" size={18} />
+                    <Text numberOfLines={1} style={[styles.locationOptionText, active && styles.locationOptionTextActive]}>{location.name}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Información personal</Text>
@@ -403,6 +462,11 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular, textAlign: "center" },
   section: { borderRadius: 23, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 16, gap: 12 },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
+  locationOptions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  locationOption: { minHeight: 43, maxWidth: "100%", borderRadius: 999, paddingHorizontal: 13, flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line },
+  locationOptionActive: { backgroundColor: colors.gold, borderColor: colors.gold },
+  locationOptionText: { maxWidth: 190, color: colors.text, fontSize: 11, fontFamily: fonts.bold },
+  locationOptionTextActive: { color: "#FFFFFF" },
   inputWrap: { minHeight: 54, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
   input: { flex: 1, minHeight: 54, color: colors.text, fontSize: 16, fontFamily: fonts.regular },
   countrySelector: { minHeight: 58, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },

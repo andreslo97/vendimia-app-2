@@ -41,6 +41,7 @@ export type HomeSection = {
 
 export type EventItem = {
   id?: number;
+  location_id?: number | null;
   title: string | null;
   description: string | null;
   event_date: string | null;
