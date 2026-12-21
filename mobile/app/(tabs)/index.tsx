@@ -342,7 +342,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   identitySecondary: { minHeight: 44, paddingHorizontal: 15, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderColor: "rgba(255,255,255,0.72)", backgroundColor: "rgba(0,0,0,0.18)" },
   identitySecondaryText: { color: "#FFFFFF", fontSize: 11, fontFamily: fonts.bold },
   heroHeader: { width: "100%", flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
-  avatarWrap: { width: 58, height: 58, borderRadius: 29, overflow: "hidden", borderWidth: 3, borderColor: colors.lineSoft, backgroundColor: colors.cardDark },
+  avatarWrap: { width: 58, height: 58, borderRadius: 29, overflow: "hidden", borderWidth: 3, borderColor: colors.line, backgroundColor: colors.cardDark },
   avatarImage: { width: "100%", height: "100%", resizeMode: "cover" },
   greetingCopy: { flex: 1, gap: 2 },
   eyebrow: { color: colors.gold, fontSize: 9, letterSpacing: 1.1, fontFamily: fonts.extraBold },
