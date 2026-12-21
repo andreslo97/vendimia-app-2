@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleS
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
+import { SocialMediaFooter } from "@/components/SocialMediaFooter";
 import { ChurchGroupContactsHeader, getChurchGroupContactsHeader } from "@/services/churchGroupContactsService";
 import { ChurchLocationsHeader, getChurchLocationsHeader } from "@/services/churchLocationsService";
 import { getGivingAccount, GivingAccount } from "@/services/givingAccountService";
@@ -214,6 +215,8 @@ export default function MoreScreen() {
         </View>
         <Ionicons name="open-outline" color={colors.textSecondary} size={20} />
       </Pressable>
+
+      <SocialMediaFooter />
 
       <Pressable onPress={closeSession} style={styles.signOut}>
         <Ionicons name="log-out-outline" color="#FFFFFF" size={20} />

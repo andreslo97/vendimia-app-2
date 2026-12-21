@@ -16,7 +16,6 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider } from "@/hooks/use-auth";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
-import { GlobalSocialBar } from "@/components/GlobalSocialBar";
 import { darkColors, lightColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
 import { ThemeProvider, useTheme } from "@/theme/theme";
@@ -71,7 +70,6 @@ function AppLayout() {
         <StatusBar style={resolvedTheme === "dark" ? "light" : "dark"} />
         <NotificationNavigation />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: themeColors.background } }} />
-        <GlobalSocialBar />
         <FloatingWhatsApp />
       </View>
     </AuthProvider>

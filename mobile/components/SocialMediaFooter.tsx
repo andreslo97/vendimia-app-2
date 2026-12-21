@@ -1,9 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
 import { Linking, Pressable, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAuth } from "@/hooks/use-auth";
 import { ChurchSocialLink, getChurchSocialLinks } from "@/services/socialLinksService";
 import { AppColors } from "@/theme/colors";
 import { useTheme } from "@/theme/theme";
@@ -18,30 +16,24 @@ const socialBrand = (link: ChurchSocialLink, dark: boolean): { icon: keyof typeo
   return { icon: "globe-outline", color: "#F47A27", priority: 10 };
 };
 
-export function GlobalSocialBar() {
-  const { session } = useAuth();
+export function SocialMediaFooter() {
   const { colors, resolvedTheme } = useTheme();
-  const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [links, setLinks] = useState<ChurchSocialLink[]>([]);
 
   useEffect(() => {
-    if (!session) {
-      setLinks([]);
-      return;
-    }
     getChurchSocialLinks().then(setLinks).catch(() => setLinks([]));
-  }, [session]);
+  }, []);
 
   const visibleLinks = useMemo(() => links
     .map((link) => ({ link, brand: socialBrand(link, resolvedTheme === "dark") }))
     .sort((left, right) => left.brand.priority - right.brand.priority)
     .slice(0, 4), [links, resolvedTheme]);
 
-  if (!session || !visibleLinks.length) return null;
+  if (!visibleLinks.length) return null;
 
   return (
-    <View style={[styles.bar, { bottom: insets.bottom + 78 }]}>
+    <View style={styles.bar}>
       {visibleLinks.map(({ link, brand }) => (
         <Pressable
           accessibilityLabel={`Abrir ${link.label}`}
@@ -49,7 +41,7 @@ export function GlobalSocialBar() {
           onPress={() => Linking.openURL(link.url)}
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
-          <Ionicons color={brand.color} name={brand.icon} size={23} />
+          <Ionicons color={brand.color} name={brand.icon} size={25} />
         </Pressable>
       ))}
     </View>
@@ -57,7 +49,7 @@ export function GlobalSocialBar() {
 }
 
 const createStyles = (colors: AppColors) => StyleSheet.create({
-  bar: { position: "absolute", zIndex: 90, left: 18, right: 18, minHeight: 54, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 22, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly", backgroundColor: colors.tabBar, borderWidth: 1, borderColor: colors.line, shadowColor: "#000000", shadowOpacity: 0.13, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 8 },
-  button: { width: 44, height: 42, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark },
+  bar: { width: "100%", minHeight: 62, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 22, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  button: { width: 48, height: 44, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   pressed: { opacity: 0.65, transform: [{ scale: 0.94 }] }
 });

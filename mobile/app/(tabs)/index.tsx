@@ -5,6 +5,7 @@ import { ActivityIndicator, Image, ImageBackground, Linking, Pressable, RefreshC
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HomeSongPreview } from "@/components/HomeSongPreview";
+import { SocialMediaFooter } from "@/components/SocialMediaFooter";
 import { useAuth } from "@/hooks/use-auth";
 import { ChurchInfo, getChurchInfo } from "@/services/churchInfoService";
 import { ChurchLocation, getChurchLocationsData } from "@/services/churchLocationsService";
@@ -305,6 +306,8 @@ export default function HomeScreen() {
           </View>
         </ImageBackground>
       ) : null}
+
+      <SocialMediaFooter />
 
     </ScrollView>
   );
