@@ -244,11 +244,11 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   restricted: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", gap: 12 },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
   header: { gap: 7 },
   title: { color: colors.text, fontSize: 28, lineHeight: 34, fontFamily: fonts.black },
   subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  card: { borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.cardDark, padding: 15, gap: 13 },
+  card: { borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, padding: 15, gap: 13 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 11 },
   personIcon: { width: 42, height: 42, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray },
   cardHeaderText: { flex: 1, gap: 2 },
@@ -265,6 +265,6 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   rejectButton: { minWidth: 104, minHeight: 48, borderRadius: 18, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
   rejectText: { color: colors.danger, fontSize: 13, fontFamily: fonts.bold },
   buttonDisabled: { opacity: 0.65 },
-  empty: { minHeight: 150, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.cardDark, alignItems: "center", justifyContent: "center", gap: 10, padding: 20 },
+  empty: { minHeight: 150, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, alignItems: "center", justifyContent: "center", gap: 10, padding: 20 },
   emptyText: { color: colors.textSecondary, fontSize: 14, fontFamily: fonts.medium, textAlign: "center" }
 });

@@ -119,7 +119,7 @@ export function HomeSongPreview({ song }: Props) {
 }
 
 const createStyles = (colors: AppColors) => StyleSheet.create({
-  card: { minHeight: 94, borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 12, flexDirection: "row", alignItems: "center", gap: 11 },
+  card: { minHeight: 94, borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.line, padding: 12, flexDirection: "row", alignItems: "center", gap: 11 },
   playButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   cover: { width: 46, height: 46, borderRadius: 8 },
   coverFallback: { width: 46, height: 46, borderRadius: 8, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },

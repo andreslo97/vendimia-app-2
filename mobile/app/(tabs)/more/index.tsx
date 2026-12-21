@@ -229,7 +229,7 @@ export default function MoreScreen() {
 const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 18, gap: 14 },
-  profileCard: { borderRadius: 24, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 18, flexDirection: "row", gap: 14, alignItems: "center" },
+  profileCard: { borderRadius: 24, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.line, padding: 18, flexDirection: "row", gap: 14, alignItems: "center" },
   avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
   avatarImage: { width: 56, height: 56, borderRadius: 28 },
   avatarEditBadge: { position: "absolute", right: -1, bottom: -1, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.cardDark },
@@ -237,7 +237,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   title: { color: colors.text, fontSize: 20, fontFamily: fonts.extraBold },
   body: { color: colors.textSecondary, fontSize: 14, fontFamily: fonts.regular, marginTop: 4 },
   role: { color: colors.gold, fontSize: 12, fontFamily: fonts.bold, marginTop: 8 },
-  menuItem: { minHeight: 72, borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
+  menuItem: { minHeight: 72, borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.line, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
   menuIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" },
   menuTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
   signOut: { minHeight: 54, borderRadius: 17, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },

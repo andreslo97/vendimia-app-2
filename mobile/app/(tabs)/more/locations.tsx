@@ -101,7 +101,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
   header: { minHeight: 235, borderRadius: 27, backgroundColor: "#292927", padding: 22, justifyContent: "flex-end", gap: 7, overflow: "hidden" },
   headerIcon: { width: 48, height: 48, marginBottom: 10, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold },
   kicker: { color: "#FF9A55", fontSize: 10, letterSpacing: 1.25, fontFamily: fonts.extraBold },

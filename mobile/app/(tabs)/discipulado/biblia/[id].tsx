@@ -166,7 +166,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     gap: 4,
     backgroundColor: colors.cardDark,
     borderWidth: 1,
-    borderColor: colors.gold
+    borderColor: colors.line
   },
   toolButtonDisabled: { opacity: 0.45 },
   toolText: { color: colors.text, fontSize: 11, fontWeight: "800" },
