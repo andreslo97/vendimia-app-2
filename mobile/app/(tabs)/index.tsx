@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HomeSongPreview } from "@/components/HomeSongPreview";
 import { useAuth } from "@/hooks/use-auth";
+import { ChurchInfo, getChurchInfo } from "@/services/churchInfoService";
+import { ChurchLocation, getChurchLocationsData } from "@/services/churchLocationsService";
 import { getHomeData, HomeData } from "@/services/homeService";
 import { ChurchSocialLink, getChurchSocialLinks } from "@/services/socialLinksService";
 import { AppColors } from "@/theme/colors";
@@ -45,13 +47,22 @@ export default function HomeScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [data, setData] = useState<HomeData | null>(null);
   const [socialLinks, setSocialLinks] = useState<ChurchSocialLink[]>([]);
+  const [churchInfo, setChurchInfo] = useState<ChurchInfo | null>(null);
+  const [locations, setLocations] = useState<ChurchLocation[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = async () => {
-    const [homeData, links] = await Promise.all([getHomeData(), getChurchSocialLinks()]);
+    const [homeData, links, info, locationData] = await Promise.all([
+      getHomeData(),
+      getChurchSocialLinks(),
+      getChurchInfo(),
+      getChurchLocationsData()
+    ]);
     setData(homeData);
     setSocialLinks(links);
+    setChurchInfo(info);
+    setLocations(locationData.locations);
   };
 
   useEffect(() => {
@@ -121,6 +132,32 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      <ImageBackground
+        imageStyle={styles.identityImage}
+        resizeMode="cover"
+        source={banner?.image_url ? { uri: banner.image_url } : undefined}
+        style={styles.identityCard}
+      >
+        <View style={styles.identityScrim} />
+        <View style={styles.identityContent}>
+          <Text style={styles.identityKicker}>BIENVENIDO A IGLESIA VENDIMIA</Text>
+          <Text style={styles.identityTitle}>{churchInfo?.subtitle || "Mi casa es tu casa."}</Text>
+          <Text numberOfLines={3} style={styles.identityBody}>
+            {churchInfo?.who_body || "Somos una iglesia que cree en el discipulado personal, la restauración de las familias y una vida con propósito en Dios."}
+          </Text>
+          <View style={styles.identityActions}>
+            <Pressable onPress={() => router.push("/(tabs)/more/info" as never)} style={styles.identityPrimary}>
+              <Text style={styles.identityPrimaryText}>Conócenos</Text>
+              <Ionicons color="#FFFFFF" name="arrow-forward" size={16} />
+            </Pressable>
+            <Pressable onPress={() => router.push("/(tabs)/more/locations" as never)} style={styles.identitySecondary}>
+              <Ionicons color="#FFFFFF" name="location-outline" size={16} />
+              <Text style={styles.identitySecondaryText}>Planifica tu visita</Text>
+            </Pressable>
+          </View>
+        </View>
+      </ImageBackground>
+
       <View style={styles.heroHeader}>
         <Pressable onPress={() => router.push("/(tabs)/more/profile" as never)} style={styles.avatarWrap}>
           {profile?.avatar_url ? <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} /> : <Image source={vendimiaLogo} style={styles.avatarImage} />}
@@ -132,6 +169,60 @@ export default function HomeScreen() {
         <Pressable onPress={() => router.push("/(tabs)/more/notifications" as never)} style={styles.notificationButton}>
           <Ionicons name="notifications-outline" color={colors.gold} size={23} />
           <View style={styles.notificationDot} />
+        </Pressable>
+      </View>
+
+      {locations.length ? (
+        <View style={styles.section}>
+          <View style={styles.sectionHeadingRow}>
+            <View style={styles.sectionHeadingCopy}>
+              <Text style={styles.sectionEyebrow}>UNA IGLESIA, VARIAS CASAS</Text>
+              <Text style={styles.sectionTitle}>Encuentra tu sede</Text>
+            </View>
+            <Pressable onPress={() => router.push("/(tabs)/more/locations" as never)}>
+              <Text style={styles.sectionAction}>Ver todas</Text>
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={styles.locationRail} horizontal showsHorizontalScrollIndicator={false}>
+            {locations.map((location, index) => (
+              <Pressable key={location.id} onPress={() => router.push("/(tabs)/more/locations" as never)} style={styles.locationCard}>
+                <View style={styles.locationNumber}><Text style={styles.locationNumberText}>{String(index + 1).padStart(2, "0")}</Text></View>
+                <View style={styles.locationCopy}>
+                  <Text numberOfLines={1} style={styles.locationName}>{location.name || "Sede Vendimia"}</Text>
+                  {location.city ? <Text numberOfLines={1} style={styles.locationCity}>{location.city}</Text> : null}
+                  {location.service_times ? <Text numberOfLines={2} style={styles.locationTime}>{location.service_times}</Text> : null}
+                </View>
+                <Ionicons color={colors.gold} name="arrow-forward-circle" size={23} />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+
+      <View style={styles.firstVisitCard}>
+        <View style={styles.firstVisitTop}>
+          <View style={styles.firstVisitIcon}><Ionicons color="#FFFFFF" name="heart-outline" size={20} /></View>
+          <View style={styles.firstVisitHeading}>
+            <Text style={styles.firstVisitKicker}>¿ES TU PRIMERA VEZ?</Text>
+            <Text style={styles.firstVisitTitle}>Bienvenido a casa.</Text>
+          </View>
+        </View>
+        <Text style={styles.firstVisitBody}>Queremos ayudarte a elegir una sede, asistir a un servicio y encontrar una comunidad para crecer.</Text>
+        <View style={styles.firstVisitSteps}>
+          {[
+            ["01", "Elige tu sede"],
+            ["02", "Ven a un servicio"],
+            ["03", "Encuentra tu grupo"]
+          ].map(([number, label]) => (
+            <View key={number} style={styles.firstVisitStep}>
+              <Text style={styles.firstVisitNumber}>{number}</Text>
+              <Text style={styles.firstVisitLabel}>{label}</Text>
+            </View>
+          ))}
+        </View>
+        <Pressable onPress={() => router.push("/(tabs)/more/locations" as never)} style={styles.firstVisitButton}>
+          <Text style={styles.firstVisitButtonText}>Planifica tu visita</Text>
+          <Ionicons color="#292927" name="arrow-forward" size={17} />
         </Pressable>
       </View>
 
@@ -257,7 +348,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 18, gap: 22 },
-  brandBar: { marginHorizontal: -18, minHeight: 136, paddingHorizontal: 20, paddingBottom: 18, flexDirection: "row", alignItems: "flex-end", gap: 12, backgroundColor: colors.gold, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: "hidden", shadowColor: colors.gold, shadowOpacity: 0.28, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
+  brandBar: { marginHorizontal: -18, minHeight: 126, paddingHorizontal: 20, paddingBottom: 17, flexDirection: "row", alignItems: "flex-end", gap: 12, backgroundColor: "#292927", borderBottomLeftRadius: 30, borderBottomRightRadius: 30, overflow: "hidden", shadowColor: "#000000", shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
   brandGlowLarge: { position: "absolute", width: 190, height: 190, borderRadius: 95, backgroundColor: "rgba(255,255,255,0.12)", top: -105, right: -48 },
   brandGlowSmall: { position: "absolute", width: 90, height: 90, borderRadius: 45, backgroundColor: "rgba(122,45,0,0.10)", bottom: -46, left: 66 },
   brandLogoShell: { width: 62, height: 62, borderRadius: 20, padding: 4, alignSelf: "center", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.9)", shadowColor: "#8E3000", shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
@@ -269,6 +360,18 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   brandChurch: { color: "rgba(255,255,255,0.94)", fontSize: 10, lineHeight: 14, fontFamily: fonts.medium },
   brandCommunityPill: { marginTop: 5, alignSelf: "flex-start", minHeight: 22, paddingHorizontal: 8, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(93,31,0,0.18)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)" },
   brandCommunityText: { color: "#FFFFFF", fontSize: 7, letterSpacing: 0.65, fontFamily: fonts.extraBold },
+  identityCard: { minHeight: 330, marginTop: 2, marginHorizontal: -2, borderRadius: 30, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.cardGray, borderWidth: 1, borderColor: colors.line },
+  identityImage: { borderRadius: 29 },
+  identityScrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(20,19,17,0.63)" },
+  identityContent: { padding: 24, gap: 10 },
+  identityKicker: { color: "#FF9A55", fontSize: 10, letterSpacing: 1.45, fontFamily: fonts.extraBold },
+  identityTitle: { maxWidth: "94%", color: "#FFFFFF", fontSize: 38, lineHeight: 41, letterSpacing: -1.4, fontFamily: fonts.black },
+  identityBody: { maxWidth: "94%", color: "rgba(255,255,255,0.86)", fontSize: 13, lineHeight: 20, fontFamily: fonts.medium },
+  identityActions: { flexDirection: "row", flexWrap: "wrap", gap: 9, marginTop: 5 },
+  identityPrimary: { minHeight: 44, paddingHorizontal: 17, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.gold },
+  identityPrimaryText: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.extraBold },
+  identitySecondary: { minHeight: 44, paddingHorizontal: 15, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderColor: "rgba(255,255,255,0.72)", backgroundColor: "rgba(0,0,0,0.18)" },
+  identitySecondaryText: { color: "#FFFFFF", fontSize: 11, fontFamily: fonts.bold },
   heroHeader: { width: "100%", flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   avatarWrap: { width: 58, height: 58, borderRadius: 29, overflow: "hidden", borderWidth: 3, borderColor: colors.orangeSoft, backgroundColor: colors.cardDark },
   avatarImage: { width: "100%", height: "100%", resizeMode: "cover" },
@@ -295,7 +398,32 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   featureButton: { minHeight: 42, borderRadius: 999, alignSelf: "flex-end", paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 8 },
   featureButtonText: { color: "#FFFFFF", fontSize: 13, fontFamily: fonts.extraBold },
   section: { gap: 12 },
+  sectionHeadingRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12 },
+  sectionHeadingCopy: { flex: 1, gap: 3 },
+  sectionEyebrow: { color: colors.gold, fontSize: 9, letterSpacing: 1.1, fontFamily: fonts.extraBold },
+  sectionAction: { color: colors.gold, fontSize: 11, fontFamily: fonts.extraBold },
   sectionTitle: { color: colors.text, fontSize: 20, fontFamily: fonts.extraBold, letterSpacing: -0.4 },
+  locationRail: { gap: 11, paddingRight: 18 },
+  locationCard: { width: 255, minHeight: 116, padding: 15, borderRadius: 22, flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  locationNumber: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeSoft },
+  locationNumberText: { color: colors.gold, fontSize: 11, fontFamily: fonts.black },
+  locationCopy: { flex: 1, gap: 3 },
+  locationName: { color: colors.text, fontSize: 15, fontFamily: fonts.extraBold },
+  locationCity: { color: colors.textSecondary, fontSize: 11, fontFamily: fonts.medium },
+  locationTime: { color: colors.gold, fontSize: 10, lineHeight: 14, fontFamily: fonts.bold },
+  firstVisitCard: { padding: 21, gap: 15, borderRadius: 27, backgroundColor: "#292927", overflow: "hidden" },
+  firstVisitTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+  firstVisitIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold },
+  firstVisitHeading: { flex: 1, gap: 2 },
+  firstVisitKicker: { color: "#FF9A55", fontSize: 9, letterSpacing: 1.1, fontFamily: fonts.extraBold },
+  firstVisitTitle: { color: "#FFFFFF", fontSize: 23, letterSpacing: -0.6, fontFamily: fonts.black },
+  firstVisitBody: { color: "rgba(255,255,255,0.76)", fontSize: 12, lineHeight: 19, fontFamily: fonts.medium },
+  firstVisitSteps: { gap: 0, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.14)" },
+  firstVisitStep: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.14)" },
+  firstVisitNumber: { width: 28, color: colors.gold, fontSize: 10, fontFamily: fonts.black },
+  firstVisitLabel: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.bold },
+  firstVisitButton: { minHeight: 44, paddingHorizontal: 17, alignSelf: "flex-start", borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#FFFFFF" },
+  firstVisitButtonText: { color: "#292927", fontSize: 11, fontFamily: fonts.extraBold },
   quickGrid: { flexDirection: "row", gap: 10 },
   quickCard: { flex: 1, minHeight: 116, borderRadius: 24, alignItems: "center", justifyContent: "center", gap: 10, borderWidth: 1.5, borderColor: colors.gold, backgroundColor: colors.cardDark, paddingHorizontal: 6, shadowColor: colors.gold, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
   quickIconShell: { width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeSoft },
