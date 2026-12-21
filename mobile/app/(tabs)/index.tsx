@@ -9,24 +9,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { ChurchInfo, getChurchInfo } from "@/services/churchInfoService";
 import { ChurchLocation, getChurchLocationsData } from "@/services/churchLocationsService";
 import { getHomeData, HomeData } from "@/services/homeService";
-import { ChurchSocialLink, getChurchSocialLinks } from "@/services/socialLinksService";
 import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
 import { useTheme } from "@/theme/theme";
 import { runRefresh } from "@/utils/refresh";
 
 const vendimiaLogo = require("@/assets/vendimia-logo-orange.png");
-
-const socialBrand = (link: ChurchSocialLink, darkMode: boolean): { icon: keyof typeof Ionicons.glyphMap; color: string } => {
-  const key = `${link.platform_key} ${link.label}`.toLowerCase();
-  if (key.includes("instagram")) return { icon: "logo-instagram", color: "#E4405F" };
-  if (key.includes("facebook")) return { icon: "logo-facebook", color: "#1877F2" };
-  if (key.includes("youtube")) return { icon: "logo-youtube", color: "#FF0000" };
-  if (key.includes("whatsapp")) return { icon: "logo-whatsapp", color: "#25D366" };
-  if (key.includes("tiktok")) return { icon: "logo-tiktok", color: darkMode ? "#FFFFFF" : "#111111" };
-  if (key.includes("x") || key.includes("twitter")) return { icon: "logo-twitter", color: "#1D9BF0" };
-  return { icon: "globe-outline", color: "#FF620F" };
-};
 
 const modernQuickIcon = (label?: string | null): keyof typeof Ionicons.glyphMap => {
   const value = (label ?? "").toLowerCase();
@@ -42,25 +30,22 @@ const modernQuickIcon = (label?: string | null): keyof typeof Ionicons.glyphMap 
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const { colors, resolvedTheme } = useTheme();
+  const { colors } = useTheme();
   const { profile } = useAuth();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [data, setData] = useState<HomeData | null>(null);
-  const [socialLinks, setSocialLinks] = useState<ChurchSocialLink[]>([]);
   const [churchInfo, setChurchInfo] = useState<ChurchInfo | null>(null);
   const [locations, setLocations] = useState<ChurchLocation[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = async () => {
-    const [homeData, links, info, locationData] = await Promise.all([
+    const [homeData, info, locationData] = await Promise.all([
       getHomeData(),
-      getChurchSocialLinks(),
       getChurchInfo(),
       getChurchLocationsData()
     ]);
     setData(homeData);
-    setSocialLinks(links);
     setChurchInfo(info);
     setLocations(locationData.locations);
   };
@@ -88,10 +73,6 @@ export default function HomeScreen() {
   const eventsSection = data?.sections.find((item) => item.section_key === "upcoming_events") ?? data?.sections.find((item) => item.section_key === "next_event");
   const openMaps = async (url?: string | null) => {
     if (!url) return;
-    await Linking.openURL(url);
-  };
-
-  const openSocialLink = async (url: string) => {
     await Linking.openURL(url);
   };
 
@@ -325,21 +306,6 @@ export default function HomeScreen() {
         </ImageBackground>
       ) : null}
 
-      {socialLinks.length ? (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Redes sociales</Text>
-          <View style={styles.socialRow}>
-            {socialLinks.map((link) => {
-              const brand = socialBrand(link, resolvedTheme === "dark");
-              return (
-              <Pressable key={link.id} onPress={() => openSocialLink(link.url)} style={styles.socialButton}>
-                <View style={[styles.socialIconShell, { backgroundColor: `${brand.color}18` }]}><Ionicons name={brand.icon} color={brand.color} size={25} /></View>
-                <Text numberOfLines={1} style={styles.socialText}>{link.label}</Text>
-              </Pressable>
-            );})}
-          </View>
-        </View>
-      ) : null}
     </ScrollView>
   );
 }
@@ -451,20 +417,5 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   wordLabelText: { color: "#FFFFFF", fontSize: 9, letterSpacing: 0.8, fontFamily: fonts.extraBold },
   quote: { color: "#FFFFFF", fontSize: 18, fontFamily: fonts.semiBold, lineHeight: 27 },
   reference: { color: "#FFB05B", fontSize: 13, fontFamily: fonts.extraBold },
-  body: { color: "rgba(255,255,255,0.84)", fontSize: 13, lineHeight: 20 },
-  socialRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  socialButton: {
-    width: "31%",
-    minHeight: 64,
-    borderRadius: 16,
-    backgroundColor: colors.cardDark,
-    borderWidth: 1.5,
-    borderColor: colors.gold,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingHorizontal: 8
-  },
-  socialIconShell: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  socialText: { color: colors.text, fontSize: 11, fontFamily: fonts.bold, maxWidth: "100%" }
+  body: { color: "rgba(255,255,255,0.84)", fontSize: 13, lineHeight: 20 }
 });

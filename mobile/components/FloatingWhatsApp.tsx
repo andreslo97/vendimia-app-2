@@ -36,7 +36,7 @@ export function FloatingWhatsApp() {
   const openWhatsApp = () => Linking.openURL(url);
 
   return (
-    <View pointerEvents="box-none" style={[styles.layer, { bottom: insets.bottom + 82 }]}>
+    <View pointerEvents="box-none" style={[styles.layer, { bottom: insets.bottom + 142 }]}>
       {showMessage ? (
         <View style={styles.message}>
           <Pressable accessibilityLabel="Cerrar mensaje" hitSlop={10} onPress={() => setShowMessage(false)} style={styles.close}>

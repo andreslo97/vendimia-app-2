@@ -10,18 +10,15 @@ import { ChurchGroupContactsHeader, getChurchGroupContactsHeader } from "@/servi
 import { ChurchLocationsHeader, getChurchLocationsHeader } from "@/services/churchLocationsService";
 import { getGivingAccount, GivingAccount } from "@/services/givingAccountService";
 import { getLeadershipScheduleHeader, LeadershipScheduleHeader } from "@/services/leadershipScheduleService";
-import { ChurchSocialLink, getChurchSocialLinks } from "@/services/socialLinksService";
 import { getWeeklySongsHeader, WeeklySongsHeader } from "@/services/weeklySongsService";
 import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
 import { useTheme } from "@/theme/theme";
 
 const PRIVACY_POLICY_URL = "https://andreslo97.github.io/iglesia-vendimia-privacy/";
-const socialBrand = (link: ChurchSocialLink, dark: boolean): { icon: keyof typeof Ionicons.glyphMap; color: string } => { const key = `${link.platform_key} ${link.label}`.toLowerCase(); if (key.includes("instagram")) return { icon: "logo-instagram", color: "#E4405F" }; if (key.includes("youtube")) return { icon: "logo-youtube", color: "#FF0000" }; if (key.includes("facebook")) return { icon: "logo-facebook", color: "#1877F2" }; if (key.includes("whatsapp")) return { icon: "logo-whatsapp", color: "#25D366" }; if (key.includes("tiktok")) return { icon: "logo-tiktok", color: dark ? "#FFFFFF" : "#111111" }; return { icon: "globe-outline", color: "#FF620F" }; };
-
 export default function MoreScreen() {
   const insets = useSafeAreaInsets();
-  const { colors, resolvedTheme } = useTheme();
+  const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { profile, user, signOut, updateProfileAvatar } = useAuth();
   const [scheduleHeader, setScheduleHeader] = useState<LeadershipScheduleHeader | null>(null);
@@ -29,7 +26,6 @@ export default function MoreScreen() {
   const [songsHeader, setSongsHeader] = useState<WeeklySongsHeader | null>(null);
   const [groupContactsHeader, setGroupContactsHeader] = useState<ChurchGroupContactsHeader | null>(null);
   const [givingAccount, setGivingAccount] = useState<GivingAccount | null>(null);
-  const [socialLinks, setSocialLinks] = useState<ChurchSocialLink[]>([]);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
@@ -38,7 +34,6 @@ export default function MoreScreen() {
     getWeeklySongsHeader().then(setSongsHeader).catch(() => setSongsHeader(null));
     getChurchGroupContactsHeader().then(setGroupContactsHeader).catch(() => setGroupContactsHeader(null));
     getGivingAccount().then(setGivingAccount).catch(() => setGivingAccount(null));
-    getChurchSocialLinks().then(setSocialLinks).catch(() => setSocialLinks([]));
   }, []);
 
   const closeSession = async () => {
@@ -71,14 +66,6 @@ export default function MoreScreen() {
       Alert.alert("Error", "No fue posible actualizar tu foto de perfil.");
     } finally {
       setUploadingAvatar(false);
-    }
-  };
-
-  const openSocialLink = async (link: ChurchSocialLink) => {
-    try {
-      await Linking.openURL(link.url);
-    } catch {
-      Alert.alert("Enlace no disponible", `No fue posible abrir ${link.label}.`);
     }
   };
 
@@ -228,22 +215,6 @@ export default function MoreScreen() {
         <Ionicons name="open-outline" color={colors.textSecondary} size={20} />
       </Pressable>
 
-      {socialLinks.length ? (
-        <View style={styles.socialRow}>
-          {socialLinks.map((link) => { const brand = socialBrand(link, resolvedTheme === "dark"); return (
-            <Pressable
-              accessibilityLabel={`Abrir ${link.label}`}
-              key={link.id}
-              onPress={() => openSocialLink(link)}
-              style={({ pressed }) => [styles.socialButton, pressed && styles.socialButtonPressed]}
-            >
-              <View style={[styles.socialIcon, { backgroundColor: `${brand.color}18` }]}><Ionicons color={brand.color} name={brand.icon} size={24} /></View>
-              <Text numberOfLines={1} style={styles.socialLabel}>{link.label}</Text>
-            </Pressable>
-          );})}
-        </View>
-      ) : null}
-
       <Pressable onPress={closeSession} style={styles.signOut}>
         <Ionicons name="log-out-outline" color="#FFFFFF" size={20} />
         <Text style={styles.signOutText}>Cerrar sesión</Text>
@@ -266,11 +237,6 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   menuItem: { minHeight: 72, borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
   menuIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" },
   menuTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
-  socialRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  socialButton: { width: "31%", minHeight: 80, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 6 },
-  socialIcon: { width: 38, height: 38, borderRadius: 13, alignItems: "center", justifyContent: "center" },
-  socialButtonPressed: { opacity: 0.76 },
-  socialLabel: { width: "100%", color: colors.text, fontSize: 11, fontFamily: fonts.bold, textAlign: "center" },
   signOut: { minHeight: 54, borderRadius: 17, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   signOutText: { color: "#FFFFFF", fontSize: 16, fontFamily: fonts.extraBold }
 });
