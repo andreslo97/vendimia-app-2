@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChurchLocation, getChurchLocation } from "@/services/churchLocationsService";
@@ -30,14 +30,15 @@ export default function ChurchLocationDetailScreen() {
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 14, paddingBottom: insets.bottom + 120 }]} style={styles.screen}>
       <Pressable onPress={() => router.back()} style={styles.back}><Ionicons color="#FFFFFF" name="arrow-back" size={22} /></Pressable>
-      <ImageBackground imageStyle={styles.heroImage} source={location.hero_image_url ? { uri: location.hero_image_url } : undefined} style={styles.hero}>
+      <View style={styles.hero}>
+        {location.hero_image_url ? <Image source={{ uri: location.hero_image_url }} style={styles.heroImage} /> : null}
         <View style={styles.heroScrim} />
         <View style={styles.heroCopy}>
           <Text style={styles.kicker}>IGLESIA VENDIMIA</Text>
           <Text style={styles.title}>{location.name || "Sede Vendimia"}</Text>
           {location.city ? <Text style={styles.city}>{location.city}</Text> : null}
         </View>
-      </ImageBackground>
+      </View>
 
       {location.short_description ? <Text style={styles.description}>{location.short_description}</Text> : null}
 
@@ -78,7 +79,7 @@ const stylesBase = StyleSheet.create({
 const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background }, center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 18, gap: 18 }, back: { position: "absolute", zIndex: 5, top: 58, left: 34, width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.44)", borderWidth: 1, borderColor: "rgba(255,255,255,0.32)" },
-  hero: { minHeight: 390, borderRadius: 30, overflow: "hidden", justifyContent: "flex-end", backgroundColor: "#292927" }, heroImage: { borderRadius: 30 }, heroScrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(20,19,17,0.58)" },
+  hero: { minHeight: 390, borderRadius: 30, overflow: "hidden", justifyContent: "flex-end", backgroundColor: "#242422" }, heroImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%", resizeMode: "cover" }, heroScrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(20,19,17,0.58)" },
   heroCopy: { padding: 24, gap: 5 }, kicker: { color: "#FF9A55", fontSize: 10, letterSpacing: 1.35, fontFamily: fonts.extraBold }, title: { color: "#FFFFFF", fontSize: 35, lineHeight: 39, letterSpacing: -1, fontFamily: fonts.black }, city: { color: "rgba(255,255,255,0.84)", fontSize: 14, fontFamily: fonts.semiBold },
   description: { color: colors.text, fontSize: 15, lineHeight: 24, fontFamily: fonts.medium }, infoCard: { paddingHorizontal: 17, borderRadius: 24, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line }, actions: { flexDirection: "row", flexWrap: "wrap", gap: 9 }, emptyTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.bold }
 });

@@ -49,7 +49,7 @@ export default function ChurchLocationsScreen() {
 
       {data?.header ? (
         <View style={styles.header}>
-          <View style={styles.headerIcon}><Ionicons color="#FFFFFF" name="location-outline" size={23} /></View>
+          <View style={styles.headerIcon}><Ionicons color={colors.gold} name="location-outline" size={23} /></View>
           {data.header.menu_title ? <Text style={styles.kicker}>{data.header.menu_title.toUpperCase()}</Text> : null}
           {data.header.screen_title ? <Text style={styles.title}>{data.header.screen_title}</Text> : null}
           {data.header.subtitle ? <Text style={styles.subtitle}>{data.header.subtitle}</Text> : null}
@@ -102,8 +102,8 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
   backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { minHeight: 235, borderRadius: 27, backgroundColor: "#292927", padding: 22, justifyContent: "flex-end", gap: 7, overflow: "hidden" },
-  headerIcon: { width: 48, height: 48, marginBottom: 10, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold },
+  header: { minHeight: 235, borderRadius: 28, backgroundColor: "#242422", padding: 22, justifyContent: "flex-end", gap: 7, overflow: "hidden" },
+  headerIcon: { width: 48, height: 48, marginBottom: 10, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#343431" },
   kicker: { color: "#FF9A55", fontSize: 10, letterSpacing: 1.25, fontFamily: fonts.extraBold },
   title: { color: "#FFFFFF", fontSize: 34, lineHeight: 38, letterSpacing: -1, fontFamily: fonts.black },
   subtitle: { maxWidth: "92%", color: "rgba(255,255,255,0.76)", fontSize: 13, lineHeight: 20, fontFamily: fonts.medium },
