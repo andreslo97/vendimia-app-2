@@ -86,10 +86,16 @@ export default function MoreScreen() {
           </View>
         </Pressable>
         <View style={styles.flex}>
+          <Text style={styles.profileKicker}>MI ESPACIO VENDIMIA</Text>
           {profile?.full_name ? <Text style={styles.title}>{profile.full_name}</Text> : null}
           {profile?.email || user?.email ? <Text style={styles.body}>{profile?.email ?? user?.email}</Text> : null}
           {profile?.role ? <Text style={styles.role}>{profile.role}</Text> : null}
         </View>
+      </View>
+
+      <View style={styles.sectionHeading}>
+        <Text style={styles.sectionKicker}>CONECTA Y PARTICIPA</Text>
+        <Text style={styles.sectionTitle}>Servicios para ti</Text>
       </View>
 
       <Pressable onPress={() => router.push("/(tabs)/more/profile" as never)} style={styles.menuItem}>
@@ -215,14 +221,15 @@ export default function MoreScreen() {
       ) : null}
 
       {profile?.role === "super_admin" ? (
-        <Pressable onPress={() => router.push("/(tabs)/more/admin" as never)} style={styles.menuItem}>
+        <Pressable onPress={() => router.push("/(tabs)/more/admin" as never)} style={styles.adminItem}>
           <View style={styles.menuIcon}>
-            <Ionicons name="settings" color={colors.gold} size={24} />
+            <Ionicons name="settings" color="#FFFFFF" size={24} />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.menuTitle}>Panel admin</Text>
+            <Text style={styles.adminKicker}>SUPER ADMINISTRADOR</Text>
+            <Text style={styles.adminTitle}>Panel admin</Text>
           </View>
-          <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
+          <Ionicons name="arrow-forward" color="#FFFFFF" size={20} />
         </Pressable>
       ) : null}
 
@@ -249,17 +256,24 @@ export default function MoreScreen() {
 const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 18, gap: 14 },
-  profileCard: { borderRadius: 24, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.line, padding: 18, flexDirection: "row", gap: 14, alignItems: "center" },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
-  avatarImage: { width: 56, height: 56, borderRadius: 28 },
+  profileCard: { borderRadius: 28, backgroundColor: "#242422", padding: 22, flexDirection: "row", gap: 16, alignItems: "center" },
+  avatar: { width: 66, height: 66, borderRadius: 33, backgroundColor: "#343431", borderWidth: 2, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  avatarImage: { width: 62, height: 62, borderRadius: 31 },
   avatarEditBadge: { position: "absolute", right: -1, bottom: -1, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.cardDark },
   flex: { flex: 1 },
-  title: { color: colors.text, fontSize: 20, fontFamily: fonts.extraBold },
-  body: { color: colors.textSecondary, fontSize: 14, fontFamily: fonts.regular, marginTop: 4 },
+  profileKicker: { color: colors.gold, fontSize: 9, letterSpacing: 1.3, fontFamily: fonts.extraBold, marginBottom: 4 },
+  title: { color: "#FFFFFF", fontSize: 22, fontFamily: fonts.extraBold },
+  body: { color: "#D6D2C8", fontSize: 13, fontFamily: fonts.regular, marginTop: 4 },
   role: { color: colors.gold, fontSize: 12, fontFamily: fonts.bold, marginTop: 8 },
-  menuItem: { minHeight: 72, borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.line, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
+  sectionHeading: { gap: 3, marginTop: 6 },
+  sectionKicker: { color: colors.gold, fontSize: 10, letterSpacing: 1.5, fontFamily: fonts.extraBold },
+  sectionTitle: { color: colors.text, fontSize: 25, fontFamily: fonts.black },
+  menuItem: { minHeight: 72, borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
   menuIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" },
   menuTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
-  signOut: { minHeight: 54, borderRadius: 17, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  adminItem: { minHeight: 82, borderRadius: 22, backgroundColor: "#242422", padding: 15, flexDirection: "row", alignItems: "center", gap: 12 },
+  adminKicker: { color: colors.gold, fontSize: 9, letterSpacing: 1.2, fontFamily: fonts.extraBold },
+  adminTitle: { color: "#FFFFFF", fontSize: 17, fontFamily: fonts.extraBold, marginTop: 3 },
+  signOut: { minHeight: 54, borderRadius: 27, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   signOutText: { color: "#FFFFFF", fontSize: 16, fontFamily: fonts.extraBold }
 });

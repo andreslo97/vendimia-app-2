@@ -75,15 +75,21 @@ export default function AdminHubScreen() {
       </Pressable>
 
       <View style={styles.header}>
+        <View style={styles.headerIcon}><Ionicons name="settings-outline" color={colors.gold} size={25} /></View>
+        <Text style={styles.kicker}>GESTIÓN VENDIMIA</Text>
         <Text style={styles.title}>Panel admin</Text>
         <Text style={styles.subtitle}>Administra el contenido y operación de la app desde módulos independientes.</Text>
       </View>
 
-      {groups.map((group) => (
+      {groups.map((group, groupIndex) => (
         <View key={group.title} style={styles.group}>
-          <Text style={styles.groupTitle}>{group.title}</Text>
-          {group.options.map((option) => (
+          <View style={styles.groupHeading}>
+            <Text style={styles.groupNumber}>{String(groupIndex + 1).padStart(2, "0")}</Text>
+            <Text style={styles.groupTitle}>{group.title}</Text>
+          </View>
+          {group.options.map((option, optionIndex) => (
             <Pressable key={option.title} onPress={() => router.push(option.route as never)} style={styles.option}>
+              <Text style={styles.optionNumber}>{String(optionIndex + 1).padStart(2, "0")}</Text>
               <View style={styles.iconWrap}>
                 <Ionicons name={option.icon} color={colors.gold} size={23} />
               </View>
@@ -105,12 +111,17 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   restricted: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", gap: 12 },
   content: { paddingHorizontal: 20, gap: 20 },
   backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { gap: 6 },
-  title: { color: colors.text, fontSize: 30, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  group: { gap: 10 },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 7 },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  kicker: { color: colors.gold, fontSize: 11, letterSpacing: 1.7, fontFamily: fonts.extraBold },
+  title: { color: "#FFFFFF", fontSize: 35, lineHeight: 39, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
+  group: { gap: 10, marginTop: 4 },
+  groupHeading: { flexDirection: "row", alignItems: "center", gap: 10 },
+  groupNumber: { color: colors.gold, fontSize: 11, fontFamily: fonts.extraBold },
   groupTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
-  option: { minHeight: 72, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
+  option: { minHeight: 76, borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 13, flexDirection: "row", alignItems: "center", gap: 11 },
+  optionNumber: { width: 20, color: colors.gold, fontSize: 9, fontFamily: fonts.extraBold },
   iconWrap: { width: 44, height: 44, borderRadius: 18, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
   optionText: { flex: 1, gap: 3 },
   optionTitle: { color: colors.text, fontSize: 15, fontFamily: fonts.bold },
