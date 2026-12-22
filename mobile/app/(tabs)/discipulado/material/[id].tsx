@@ -72,13 +72,14 @@ export default function MaterialViewerScreen() {
     <View style={styles.screen}>
       <View style={[styles.header, { paddingTop: insets.top + 10, minHeight: insets.top + 64 }]}>
         <Pressable onPress={() => router.replace("/discipulado/material")} style={styles.iconButton}>
-          <Ionicons name="arrow-back" color={colors.text} size={22} />
+          <Ionicons name="arrow-back" color="#FFFFFF" size={22} />
         </Pressable>
         <View style={styles.titleWrap}>
+          <Text style={styles.kicker}>MATERIAL DE FORMACIÓN</Text>
           {material?.title ? <Text numberOfLines={1} style={styles.title}>{material.title}</Text> : null}
         </View>
         <Pressable disabled={!signedUrl} onPress={openExternal} style={styles.iconButton}>
-          <Ionicons name="open-outline" color={colors.gold} size={22} />
+          <Ionicons name="open-outline" color="#FFFFFF" size={22} />
         </Pressable>
       </View>
 
@@ -90,8 +91,9 @@ export default function MaterialViewerScreen() {
 const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
-  header: { paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 10, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.cardDark },
-  iconButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray },
+  header: { paddingHorizontal: 14, paddingBottom: 12, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#242422" },
+  iconButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#343431", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
   titleWrap: { flex: 1 },
-  title: { color: colors.text, fontSize: 16, fontWeight: "800" }
+  kicker: { color: colors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: "800", marginBottom: 2 },
+  title: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" }
 });
