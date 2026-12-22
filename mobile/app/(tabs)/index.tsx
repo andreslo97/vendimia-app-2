@@ -118,6 +118,20 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      <View style={styles.heroHeader}>
+        <Pressable onPress={() => router.push("/(tabs)/more/profile" as never)} style={styles.avatarWrap}>
+          {profile?.avatar_url ? <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} /> : <Image source={vendimiaLogo} style={styles.avatarImage} />}
+        </Pressable>
+        <View style={styles.greetingCopy}>
+          <Text style={styles.eyebrow}>QUÉ ALEGRÍA VERTE</Text>
+          <Text numberOfLines={1} style={styles.welcome}>Hola, {profile?.full_name?.split(" ")[0] || "bienvenido"}</Text>
+        </View>
+        <Pressable onPress={() => router.push("/(tabs)/more/notifications" as never)} style={styles.notificationButton}>
+          <Ionicons name="notifications-outline" color={colors.gold} size={23} />
+          <View style={styles.notificationDot} />
+        </Pressable>
+      </View>
+
       <ImageBackground
         imageStyle={styles.identityImage}
         resizeMode="cover"
@@ -143,20 +157,6 @@ export default function HomeScreen() {
           </View>
         </View>
       </ImageBackground>
-
-      <View style={styles.heroHeader}>
-        <Pressable onPress={() => router.push("/(tabs)/more/profile" as never)} style={styles.avatarWrap}>
-          {profile?.avatar_url ? <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} /> : <Image source={vendimiaLogo} style={styles.avatarImage} />}
-        </Pressable>
-        <View style={styles.greetingCopy}>
-          <Text style={styles.eyebrow}>QUÉ ALEGRÍA VERTE</Text>
-          <Text numberOfLines={1} style={styles.welcome}>Hola, {profile?.full_name?.split(" ")[0] || "bienvenido"}</Text>
-        </View>
-        <Pressable onPress={() => router.push("/(tabs)/more/notifications" as never)} style={styles.notificationButton}>
-          <Ionicons name="notifications-outline" color={colors.gold} size={23} />
-          <View style={styles.notificationDot} />
-        </Pressable>
-      </View>
 
       {locations.length ? (
         <View style={styles.section}>
