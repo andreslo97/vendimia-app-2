@@ -227,6 +227,8 @@ export default function AdminNotificationsScreen() {
       </Pressable>
 
       <View style={styles.header}>
+        <View style={styles.headerIcon}><Ionicons name="notifications-outline" color={colors.gold} size={24} /></View>
+        <Text style={styles.kicker}>COMUNICACIÓN CON LA IGLESIA</Text>
         <Text style={styles.title}>Notificaciones</Text>
         <Text style={styles.subtitle}>Envía mensajes y controla las automatizaciones de la iglesia.</Text>
       </View>
@@ -315,9 +317,11 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   content: { paddingHorizontal: 20, gap: 16 },
   backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { gap: 6 },
-  title: { color: colors.text, fontSize: 30, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 22, gap: 6 },
+  headerIcon: { width: 46, height: 46, borderRadius: 17, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  kicker: { color: colors.gold, fontSize: 10, letterSpacing: 1.5, fontFamily: fonts.extraBold },
+  title: { color: "#FFFFFF", fontSize: 31, lineHeight: 35, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
   section: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 12 },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
   sectionDescription: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, fontFamily: fonts.regular },
