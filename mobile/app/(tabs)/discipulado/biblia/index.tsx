@@ -55,17 +55,18 @@ export default function BibleScreen() {
 
       {data?.content ? (
         <View style={styles.header}>
+          <View style={styles.headerIcon}><Ionicons name="book-outline" color={colors.gold} size={25} /></View>
+          <Text style={styles.kicker}>LA PALABRA</Text>
           {data.content.title ? <Text style={styles.title}>{data.content.title}</Text> : null}
           {data.content.subtitle ? <Text style={styles.subtitle}>{data.content.subtitle}</Text> : null}
         </View>
       ) : null}
 
       {data?.versions.length ? (
-        data.versions.map((version) => (
+        data.versions.map((version, index) => (
           <Pressable key={version.id} onPress={() => openVersion(version)} style={styles.card}>
-            <View style={styles.iconBubble}>
-              <Ionicons name="book" color="#FFFFFF" size={24} />
-            </View>
+            <Text style={styles.cardNumber}>{String(index + 1).padStart(2, "0")}</Text>
+            <View style={styles.iconBubble}><Ionicons name="book-outline" color={colors.gold} size={24} /></View>
             <View style={styles.flex}>
               {version.title ? <Text style={styles.cardTitle}>{version.title}</Text> : null}
               {version.abbreviation ? <Text style={styles.abbreviation}>{version.abbreviation}</Text> : null}
@@ -88,11 +89,14 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 14 },
   backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { gap: 6 },
-  title: { color: colors.text, fontSize: 31, fontWeight: "900" },
-  subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 22 },
-  card: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 14, flexDirection: "row", alignItems: "center" },
-  iconBubble: { width: 46, height: 46, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 7 },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  kicker: { color: colors.gold, fontSize: 11, letterSpacing: 1.7, fontWeight: "800" },
+  title: { color: "#FFFFFF", fontSize: 34, lineHeight: 38, fontWeight: "900" },
+  subtitle: { color: "#D6D2C8", fontSize: 15, lineHeight: 22 },
+  card: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 12, flexDirection: "row", alignItems: "center" },
+  cardNumber: { color: colors.gold, width: 24, fontSize: 10, fontWeight: "800" },
+  iconBubble: { width: 46, height: 46, borderRadius: 18, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
   cardTitle: { color: colors.text, fontSize: 17, fontWeight: "800" },
   abbreviation: { color: colors.gold, fontSize: 12, fontWeight: "800", marginTop: 2 },

@@ -50,8 +50,15 @@ export default function MaterialScreen() {
         <Ionicons name="arrow-back" color={colors.text} size={22} />
       </Pressable>
 
+      <View style={styles.header}>
+        <View style={styles.headerIcon}><Ionicons name="documents-outline" color={colors.gold} size={25} /></View>
+        <Text style={styles.kicker}>FORMACIÓN DE LÍDERES</Text>
+        <Text style={styles.headerTitle}>Material de discipulado</Text>
+        <Text style={styles.headerSubtitle}>Recursos preparados para acompañar y fortalecer tu liderazgo.</Text>
+      </View>
+
       {canViewLeadershipMaterial(profile?.role) ? (
-        materials.map((material) => (
+        materials.map((material, index) => (
           <Pressable
             key={material.id}
             onPress={() =>
@@ -62,6 +69,7 @@ export default function MaterialScreen() {
             }
             style={styles.card}
           >
+            <Text style={styles.cardNumber}>{String(index + 1).padStart(2, "0")}</Text>
             <View style={styles.iconBubble}>
               <Ionicons name="document-text" color="#FFFFFF" size={24} />
             </View>
@@ -90,8 +98,14 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 14 },
   backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  card: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 14, flexDirection: "row", alignItems: "center" },
-  iconBubble: { width: 46, height: 46, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 7 },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  kicker: { color: colors.gold, fontSize: 11, letterSpacing: 1.7, fontWeight: "800" },
+  headerTitle: { color: "#FFFFFF", fontSize: 34, lineHeight: 38, fontWeight: "900" },
+  headerSubtitle: { color: "#D6D2C8", fontSize: 15, lineHeight: 22 },
+  card: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 12, flexDirection: "row", alignItems: "center" },
+  cardNumber: { color: colors.gold, width: 24, fontSize: 10, fontWeight: "800" },
+  iconBubble: { width: 46, height: 46, borderRadius: 18, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
   title: { color: colors.text, fontSize: 17, fontWeight: "800" },
   body: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 4 },
