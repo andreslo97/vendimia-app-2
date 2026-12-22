@@ -91,6 +91,8 @@ export default function AdminHomeSongScreen() {
         </Pressable>
 
         <View style={styles.header}>
+          <View style={styles.headerIcon}><Ionicons name="play-circle-outline" color={colors.gold} size={24} /></View>
+          <Text style={styles.kicker}>REPRODUCTOR PRINCIPAL</Text>
           <Text style={styles.title}>Canción de Inicio</Text>
           <Text style={styles.subtitle}>Configura el fragmento público que cualquier miembro puede reproducir en la pantalla principal.</Text>
         </View>
@@ -182,9 +184,11 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
   backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { gap: 6 },
-  title: { color: colors.text, fontSize: 28, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 22, gap: 6 },
+  headerIcon: { width: 46, height: 46, borderRadius: 17, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  kicker: { color: colors.gold, fontSize: 10, letterSpacing: 1.5, fontFamily: fonts.extraBold },
+  title: { color: "#FFFFFF", fontSize: 31, lineHeight: 35, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
   section: { padding: 16, gap: 12, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
   input: { minHeight: 52, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 14, fontFamily: fonts.regular },
   setting: { minHeight: 60, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 14 },
