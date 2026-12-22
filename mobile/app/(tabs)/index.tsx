@@ -150,13 +150,33 @@ export default function HomeScreen() {
               <Text style={styles.identityPrimaryText}>Conócenos</Text>
               <Ionicons color="#FFFFFF" name="arrow-forward" size={16} />
             </Pressable>
-            <Pressable onPress={() => router.push("/(tabs)/more/locations" as never)} style={styles.identitySecondary}>
+            <Pressable onPress={() => router.push("/(tabs)/more/visit" as never)} style={styles.identitySecondary}>
               <Ionicons color="#FFFFFF" name="location-outline" size={16} />
               <Text style={styles.identitySecondaryText}>Planifica tu visita</Text>
             </Pressable>
           </View>
         </View>
       </ImageBackground>
+
+      {churchInfo && (churchInfo.who_title || churchInfo.vision_title || churchInfo.mission_title) ? (
+        <View style={styles.section}>
+          <View style={styles.sectionHeadingCopy}><Text style={styles.sectionEyebrow}>NUESTRA IDENTIDAD</Text><Text style={styles.sectionTitle}>Una iglesia que vive su propósito</Text></View>
+          <ScrollView contentContainerStyle={styles.identityPillarRail} horizontal showsHorizontalScrollIndicator={false}>
+            {[
+              ["01", churchInfo.who_title, churchInfo.who_body, "people-outline"],
+              ["02", churchInfo.vision_title, churchInfo.vision_body, "eye-outline"],
+              ["03", churchInfo.mission_title, churchInfo.mission_body, "navigate-outline"]
+            ].filter((item) => item[1] || item[2]).map(([number, title, body, icon]) => (
+              <Pressable key={String(number)} onPress={() => router.push("/(tabs)/more/info" as never)} style={styles.identityPillarCard}>
+                <View style={styles.identityPillarTop}><Text style={styles.identityPillarNumber}>{number}</Text><Ionicons color={colors.gold} name={icon as keyof typeof Ionicons.glyphMap} size={23} /></View>
+                {title ? <Text numberOfLines={2} style={styles.identityPillarTitle}>{title}</Text> : null}
+                {body ? <Text numberOfLines={4} style={styles.identityPillarBody}>{body}</Text> : null}
+                <Ionicons color={colors.textSecondary} name="arrow-forward" size={17} />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
 
       {locations.length ? (
         <View style={styles.section}>
@@ -206,7 +226,7 @@ export default function HomeScreen() {
             </View>
           ))}
         </View>
-        <Pressable onPress={() => router.push("/(tabs)/more/locations" as never)} style={styles.firstVisitButton}>
+        <Pressable onPress={() => router.push("/(tabs)/more/visit" as never)} style={styles.firstVisitButton}>
           <Text style={styles.firstVisitButtonText}>Planifica tu visita</Text>
           <Ionicons color="#292927" name="arrow-forward" size={17} />
         </Pressable>
@@ -370,6 +390,12 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   identityPrimaryText: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.extraBold },
   identitySecondary: { minHeight: 44, paddingHorizontal: 15, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderColor: "rgba(255,255,255,0.72)", backgroundColor: "rgba(0,0,0,0.18)" },
   identitySecondaryText: { color: "#FFFFFF", fontSize: 11, fontFamily: fonts.bold },
+  identityPillarRail: { gap: 10, paddingRight: 18 },
+  identityPillarCard: { width: 235, minHeight: 210, padding: 17, borderRadius: 23, gap: 10, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  identityPillarTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  identityPillarNumber: { color: colors.gold, fontSize: 10, fontFamily: fonts.black },
+  identityPillarTitle: { color: colors.text, fontSize: 17, lineHeight: 21, fontFamily: fonts.extraBold },
+  identityPillarBody: { flex: 1, color: colors.textSecondary, fontSize: 11, lineHeight: 17, fontFamily: fonts.medium },
   heroHeader: { width: "100%", flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   avatarWrap: { width: 58, height: 58, borderRadius: 29, overflow: "hidden", borderWidth: 3, borderColor: colors.line, backgroundColor: colors.cardDark },
   avatarImage: { width: "100%", height: "100%", resizeMode: "cover" },

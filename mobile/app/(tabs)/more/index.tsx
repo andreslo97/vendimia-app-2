@@ -122,6 +122,16 @@ export default function MoreScreen() {
         <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
       </Pressable>
 
+      <Pressable onPress={() => router.push("/(tabs)/more/visit" as never)} style={styles.menuItem}>
+        <View style={styles.menuIcon}>
+          <Ionicons name="heart" color={colors.gold} size={24} />
+        </View>
+        <View style={styles.flex}>
+          <Text style={styles.menuTitle}>Planifica tu visita</Text>
+        </View>
+        <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
+      </Pressable>
+
       {scheduleHeader?.menu_title ? (
         <Pressable onPress={() => router.push("/(tabs)/more/leadership-schedule" as never)} style={styles.menuItem}>
           <View style={styles.menuIcon}>

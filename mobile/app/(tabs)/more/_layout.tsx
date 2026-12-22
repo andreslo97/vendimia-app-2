@@ -13,6 +13,7 @@ export default function MoreLayout() {
       <Stack.Screen name="leadership-schedule" />
       <Stack.Screen name="weekly-songs" />
       <Stack.Screen name="sermons" />
+      <Stack.Screen name="visit" />
       <Stack.Screen name="group-contacts" />
       <Stack.Screen name="giving" />
       <Stack.Screen name="locations" />
