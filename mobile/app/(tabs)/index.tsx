@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { ChurchInfo, getChurchInfo } from "@/services/churchInfoService";
 import { ChurchLocation, getChurchLocationsData } from "@/services/churchLocationsService";
 import { ChurchMediaData, getChurchMedia } from "@/services/churchMediaService";
+import { getPreferredChurchLocation } from "@/services/churchPreferenceService";
 import { getHomeData, HomeData } from "@/services/homeService";
 import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
@@ -39,25 +40,40 @@ export default function HomeScreen() {
   const [churchInfo, setChurchInfo] = useState<ChurchInfo | null>(null);
   const [locations, setLocations] = useState<ChurchLocation[]>([]);
   const [media, setMedia] = useState<ChurchMediaData>({ liveStream: null, sermons: [] });
+  const [preferredLocationId, setPreferredLocationId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = async () => {
-    const [homeData, info, locationData, mediaData] = await Promise.all([
+    const [homeData, info, locationData, mediaData, locationPreference] = await Promise.all([
       getHomeData(),
       getChurchInfo(),
       getChurchLocationsData(),
-      getChurchMedia(3)
+      getChurchMedia(3),
+      profile?.id ? getPreferredChurchLocation(profile.id) : Promise.resolve(null)
     ]);
     setData(homeData);
     setChurchInfo(info);
     setLocations(locationData.locations);
     setMedia(mediaData);
+    setPreferredLocationId(locationPreference);
   };
 
   useEffect(() => {
     load().finally(() => setLoading(false));
-  }, []);
+  }, [profile?.id]);
+
+  const orderedLocations = useMemo(() => [...locations].sort((left, right) => {
+    if (left.id === preferredLocationId) return -1;
+    if (right.id === preferredLocationId) return 1;
+    return 0;
+  }), [locations, preferredLocationId]);
+
+  const visibleHomeEvents = useMemo(() => {
+    const events = data?.upcomingEvents ?? [];
+    if (!preferredLocationId) return events.slice(0, 2);
+    return events.filter((event) => event.location_id == null || event.location_id === preferredLocationId).slice(0, 2);
+  }, [data?.upcomingEvents, preferredLocationId]);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -190,10 +206,11 @@ export default function HomeScreen() {
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.locationRail} horizontal showsHorizontalScrollIndicator={false}>
-            {locations.map((location, index) => (
-              <Pressable key={location.id} onPress={() => router.push("/(tabs)/more/locations" as never)} style={styles.locationCard}>
+            {orderedLocations.map((location, index) => (
+              <Pressable key={location.id} onPress={() => router.push(`/(tabs)/more/location/${location.id}` as never)} style={styles.locationCard}>
                 <View style={styles.locationNumber}><Text style={styles.locationNumberText}>{String(index + 1).padStart(2, "0")}</Text></View>
                 <View style={styles.locationCopy}>
+                  {location.id === preferredLocationId ? <Text style={styles.preferredLocationLabel}>TU SEDE</Text> : null}
                   <Text numberOfLines={1} style={styles.locationName}>{location.name || "Sede Vendimia"}</Text>
                   {location.city ? <Text numberOfLines={1} style={styles.locationCity}>{location.city}</Text> : null}
                   {location.service_times ? <Text numberOfLines={2} style={styles.locationTime}>{location.service_times}</Text> : null}
@@ -291,11 +308,11 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      {eventsSection && data?.upcomingEvents.length ? (
+      {eventsSection && visibleHomeEvents.length ? (
         <View style={styles.section}>
           {eventsSection.title ? <Text style={styles.sectionTitle}>{eventsSection.title}</Text> : null}
           <View style={styles.eventGrid}>
-            {data.upcomingEvents.slice(0, 2).map((event, index) => (
+            {visibleHomeEvents.map((event, index) => (
               <Pressable key={`${event.id ?? event.title}-${index}`} disabled={!event.maps_url} onPress={() => openMaps(event.maps_url)} style={styles.eventPressable}>
                 <ImageBackground source={event.image_url ? { uri: event.image_url } : undefined} resizeMode="cover" style={[styles.eventCard, { backgroundColor: event.background_color ?? colors.cardGray }]}>
                   <View style={styles.eventScrim} />
@@ -432,6 +449,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   locationNumber: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeSoft },
   locationNumberText: { color: colors.gold, fontSize: 11, fontFamily: fonts.black },
   locationCopy: { flex: 1, gap: 3 },
+  preferredLocationLabel: { color: colors.gold, fontSize: 8, letterSpacing: 0.8, fontFamily: fonts.black },
   locationName: { color: colors.text, fontSize: 15, fontFamily: fonts.extraBold },
   locationCity: { color: colors.textSecondary, fontSize: 11, fontFamily: fonts.medium },
   locationTime: { color: colors.gold, fontSize: 10, lineHeight: 14, fontFamily: fonts.bold },

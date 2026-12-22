@@ -4,6 +4,8 @@ import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
+import { getPreferredChurchLocation } from "@/services/churchPreferenceService";
+import { getChurchLocationsData } from "@/services/churchLocationsService";
 import { getChurchSocialLinks } from "@/services/socialLinksService";
 import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
@@ -23,10 +25,11 @@ export function FloatingWhatsApp() {
       return;
     }
 
-    getChurchSocialLinks()
-      .then((links) => {
+    Promise.all([getChurchSocialLinks(), getChurchLocationsData(), getPreferredChurchLocation(session.user.id)])
+      .then(([links, locationData, preferredLocationId]) => {
         const whatsapp = links.find((link) => `${link.platform_key} ${link.label}`.toLowerCase().includes("whatsapp"));
-        setUrl(whatsapp?.url ?? null);
+        const preferredLocation = locationData.locations.find((location) => location.id === preferredLocationId);
+        setUrl(preferredLocation?.whatsapp_url || whatsapp?.url || null);
       })
       .catch(() => setUrl(null));
   }, [session]);

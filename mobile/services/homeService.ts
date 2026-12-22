@@ -123,6 +123,28 @@ const getHomeHeader = async () => {
   return { data: legacy.data ? { ...legacy.data, image_url: null } : null, error: legacy.error };
 };
 
+const getUpcomingEvents = async () => {
+  const current = await supabase
+    .from("events")
+    .select("id,location_id,title,description,event_date,event_time,location,maps_url,background_color,accent_color,image_url")
+    .eq("is_active", true)
+    .eq("show_on_home", true)
+    .gte("event_date", getColombiaDate())
+    .order("home_sort_order", { ascending: true })
+    .order("event_date", { ascending: true })
+    .limit(12);
+  if (!current.error) return current;
+  return supabase
+    .from("events")
+    .select("id,title,description,event_date,event_time,location,maps_url,background_color,accent_color,image_url")
+    .eq("is_active", true)
+    .eq("show_on_home", true)
+    .gte("event_date", getColombiaDate())
+    .order("home_sort_order", { ascending: true })
+    .order("event_date", { ascending: true })
+    .limit(12);
+};
+
 export async function getHomeData(): Promise<HomeData> {
   const [
     header,
@@ -144,15 +166,7 @@ export async function getHomeData(): Promise<HomeData> {
     supabase.from("home_stats").select("label,value").eq("is_active", true).order("sort_order", { ascending: true }),
     supabase.from("home_sections").select("section_key,title,action_text").eq("is_active", true).order("sort_order", { ascending: true }),
     supabase.from("home_quick_links").select("title,route,icon_name,background_color,accent_color").eq("is_active", true).order("sort_order", { ascending: true }),
-    supabase
-      .from("events")
-      .select("id,title,description,event_date,event_time,location,maps_url,background_color,accent_color,image_url")
-      .eq("is_active", true)
-      .eq("show_on_home", true)
-      .gte("event_date", getColombiaDate())
-      .order("home_sort_order", { ascending: true })
-      .order("event_date", { ascending: true })
-      .limit(2),
+    getUpcomingEvents(),
     supabase.from("events").select("id,title,description,event_date,event_time,location,maps_url").eq("is_active", true).gte("event_date", getColombiaDate()).order("event_date", { ascending: true }).limit(1).maybeSingle(),
     supabase.from("devotionals").select("title,description,icon").eq("is_active", true).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("daily_devotionals").select("title,verse,body,devotional_date").eq("devotional_date", getColombiaDate()).eq("is_active", true).maybeSingle(),
