@@ -9,6 +9,7 @@ import { SocialMediaFooter } from "@/components/SocialMediaFooter";
 import { useAuth } from "@/hooks/use-auth";
 import { ChurchInfo, getChurchInfo } from "@/services/churchInfoService";
 import { ChurchLocation, getChurchLocationsData } from "@/services/churchLocationsService";
+import { ChurchMediaData, getChurchMedia } from "@/services/churchMediaService";
 import { getHomeData, HomeData } from "@/services/homeService";
 import { AppColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
@@ -37,18 +38,21 @@ export default function HomeScreen() {
   const [data, setData] = useState<HomeData | null>(null);
   const [churchInfo, setChurchInfo] = useState<ChurchInfo | null>(null);
   const [locations, setLocations] = useState<ChurchLocation[]>([]);
+  const [media, setMedia] = useState<ChurchMediaData>({ liveStream: null, sermons: [] });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = async () => {
-    const [homeData, info, locationData] = await Promise.all([
+    const [homeData, info, locationData, mediaData] = await Promise.all([
       getHomeData(),
       getChurchInfo(),
-      getChurchLocationsData()
+      getChurchLocationsData(),
+      getChurchMedia(3)
     ]);
     setData(homeData);
     setChurchInfo(info);
     setLocations(locationData.locations);
+    setMedia(mediaData);
   };
 
   useEffect(() => {
@@ -295,6 +299,31 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
+      {media.liveStream?.is_live || media.sermons.length ? (
+        <View style={styles.section}>
+          <View style={styles.sectionHeadingRow}>
+            <View style={styles.sectionHeadingCopy}><Text style={styles.sectionEyebrow}>PRÉDICAS</Text><Text style={styles.sectionTitle}>Mensajes recientes</Text></View>
+            <Pressable onPress={() => router.push("/(tabs)/more/sermons" as never)}><Text style={styles.sectionAction}>Ver todos</Text></Pressable>
+          </View>
+          {media.liveStream?.is_live && media.liveStream.stream_url ? (
+            <Pressable onPress={() => Linking.openURL(media.liveStream!.stream_url!)} style={styles.liveMediaCard}>
+              <View style={styles.liveMediaBadge}><View style={styles.liveMediaDot} /><Text style={styles.liveMediaBadgeText}>EN VIVO</Text></View>
+              <View style={styles.liveMediaCopy}><Text style={styles.liveMediaTitle}>{media.liveStream.title}</Text>{media.liveStream.subtitle ? <Text numberOfLines={2} style={styles.liveMediaSubtitle}>{media.liveStream.subtitle}</Text> : null}</View>
+              <Ionicons color="#FFFFFF" name="play-circle" size={38} />
+            </Pressable>
+          ) : null}
+          <ScrollView contentContainerStyle={styles.sermonRail} horizontal showsHorizontalScrollIndicator={false}>
+            {media.sermons.map((sermon) => (
+              <Pressable key={sermon.id} onPress={() => Linking.openURL(sermon.video_url)} style={styles.sermonCard}>
+                {sermon.thumbnail_url ? <Image source={{ uri: sermon.thumbnail_url }} style={styles.sermonImage} /> : <View style={styles.sermonFallback}><Ionicons color={colors.gold} name="play-circle-outline" size={32} /></View>}
+                <Text numberOfLines={2} style={styles.sermonTitle}>{sermon.title}</Text>
+                {sermon.speaker ? <Text numberOfLines={1} style={styles.sermonSpeaker}>{sermon.speaker}</Text> : null}
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+
       {data?.dailyWord ? (
         <ImageBackground source={data.dailyWord.image_url ? { uri: data.dailyWord.image_url } : undefined} resizeMode="cover" style={styles.wordCard} imageStyle={styles.wordImage}>
           <View style={styles.wordScrim} />
@@ -412,6 +441,10 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   dateText: { color: colors.background, fontSize: 10, fontFamily: fonts.black },
   eventTitle: { color: "#FFFFFF", fontSize: 18, lineHeight: 20, fontFamily: fonts.black },
   eventMeta: { color: "rgba(255,255,255,0.86)", fontSize: 11, fontFamily: fonts.semiBold },
+  liveMediaCard: { minHeight: 105, padding: 16, borderRadius: 23, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.gold },
+  liveMediaBadge: { position: "absolute", top: 10, left: 14, minHeight: 22, paddingHorizontal: 8, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(0,0,0,0.22)" },
+  liveMediaDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#FFFFFF" }, liveMediaBadgeText: { color: "#FFFFFF", fontSize: 8, letterSpacing: 0.8, fontFamily: fonts.black }, liveMediaCopy: { flex: 1, gap: 3, paddingTop: 20 }, liveMediaTitle: { color: "#FFFFFF", fontSize: 16, fontFamily: fonts.extraBold }, liveMediaSubtitle: { color: "rgba(255,255,255,0.82)", fontSize: 10, lineHeight: 15, fontFamily: fonts.medium },
+  sermonRail: { gap: 10, paddingRight: 18 }, sermonCard: { width: 175, minHeight: 180, padding: 9, borderRadius: 21, gap: 7, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line }, sermonImage: { width: "100%", height: 100, borderRadius: 14, resizeMode: "cover" }, sermonFallback: { width: "100%", height: 100, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray }, sermonTitle: { color: colors.text, fontSize: 12, lineHeight: 16, fontFamily: fonts.extraBold }, sermonSpeaker: { color: colors.textSecondary, fontSize: 9, fontFamily: fonts.medium },
   wordCard: { minHeight: 210, borderRadius: 26, overflow: "hidden", borderWidth: 2, borderColor: colors.line, backgroundColor: colors.cardGray },
   wordImage: { borderRadius: 24 },
   wordScrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.72)" },

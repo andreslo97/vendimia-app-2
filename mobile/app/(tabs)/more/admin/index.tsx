@@ -23,7 +23,8 @@ const groups: { title: string; options: AdminOption[] }[] = [
       { title: "Inicio", subtitle: "Encabezado, banner y palabra del día", icon: "home", route: "/(tabs)/more/admin/home" },
       { title: "Canción de Inicio", subtitle: "Reproducción completa o con duración personalizada", icon: "play-circle", route: "/(tabs)/more/admin/home-song" },
       { title: "Devocional diario", subtitle: "Publicar y editar el contenido de hoy", icon: "sunny", route: "/(tabs)/more/admin/devotional" },
-      { title: "Eventos", subtitle: "Crear, editar, destacar o desactivar", icon: "calendar", route: "/(tabs)/more/admin/events" }
+      { title: "Eventos", subtitle: "Crear, editar, destacar o desactivar", icon: "calendar", route: "/(tabs)/more/admin/events" },
+      { title: "Prédicas y transmisión", subtitle: "En vivo, mensajes recientes y videos", icon: "videocam", route: "/(tabs)/more/admin/media" }
     ]
   },
   {
