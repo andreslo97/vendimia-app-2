@@ -60,9 +60,10 @@ export default function WeeklySongsScreen() {
       {data?.header ? (
         <View style={styles.header}>
           <View style={styles.headerIcon}>
-            <Ionicons name="musical-notes" color="#FFFFFF" size={24} />
+            <Ionicons name="musical-notes-outline" color={colors.gold} size={25} />
           </View>
           <View style={styles.headerText}>
+            <Text style={styles.kicker}>ALABANZA Y ADORACIÓN</Text>
             {data.header.week_label ? <Text style={styles.weekLabel}>{data.header.week_label}</Text> : null}
             {data.header.screen_title ? <Text style={styles.title}>{data.header.screen_title}</Text> : null}
             {data.header.subtitle ? <Text style={styles.subtitle}>{data.header.subtitle}</Text> : null}
@@ -74,9 +75,7 @@ export default function WeeklySongsScreen() {
         <View style={styles.list}>
           {data.songs.map((song, index) => (
             <View key={song.id} style={styles.songCard}>
-              <View style={styles.songNumber}>
-                <Text style={styles.songNumberText}>{index + 1}</Text>
-              </View>
+              <Text style={styles.songNumberText}>{String(index + 1).padStart(2, "0")}</Text>
               <View style={styles.songContent}>
                 <Text style={styles.songTitle}>{song.title}</Text>
                 {song.artist ? <Text style={styles.artist}>{song.artist}</Text> : null}
@@ -111,16 +110,16 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
   backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
-  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, flexDirection: "row", alignItems: "flex-start", gap: 14 },
-  headerIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 7 },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
   headerText: { flex: 1, gap: 5 },
-  weekLabel: { color: colors.gold, fontSize: 13, fontFamily: fonts.bold },
-  title: { color: colors.text, fontSize: 28, lineHeight: 32, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },
+  kicker: { color: colors.gold, fontSize: 11, letterSpacing: 1.7, fontFamily: fonts.extraBold },
+  weekLabel: { color: "#D6D2C8", fontSize: 13, fontFamily: fonts.bold },
+  title: { color: "#FFFFFF", fontSize: 34, lineHeight: 38, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
   list: { gap: 12 },
-  songCard: { minHeight: 92, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 14, flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  songNumber: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.cardGray, alignItems: "center", justifyContent: "center" },
-  songNumberText: { color: colors.gold, fontSize: 14, fontFamily: fonts.black },
+  songCard: { minHeight: 92, borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  songNumberText: { width: 28, color: colors.gold, fontSize: 12, fontFamily: fonts.black, paddingTop: 4 },
   songContent: { flex: 1, gap: 4 },
   songTitle: { color: colors.text, fontSize: 17, lineHeight: 21, fontFamily: fonts.extraBold },
   artist: { color: colors.textSecondary, fontSize: 13, fontFamily: fonts.medium },

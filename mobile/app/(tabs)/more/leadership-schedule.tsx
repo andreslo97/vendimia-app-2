@@ -51,6 +51,7 @@ export default function LeadershipScheduleScreen() {
         <View style={styles.wrapper}>
           <View style={styles.header}>
             <View style={styles.headerCopy}>
+              <View style={styles.headerIcon}><Ionicons name="people-outline" color={colors.gold} size={25} /></View>
               {data.header.menu_title ? <Text style={styles.kicker}>{data.header.menu_title}</Text> : null}
               {data.header.screen_title ? <Text style={styles.title}>{data.header.screen_title}</Text> : null}
               {data.header.subtitle ? <Text style={styles.subtitle}>{data.header.subtitle}</Text> : null}
@@ -67,9 +68,7 @@ export default function LeadershipScheduleScreen() {
             <View style={styles.list}>
               {data.items.map((item, index) => (
                 <View key={`${item.title}-${index}`} style={styles.itemCard}>
-                  <View style={styles.itemNumber}>
-                    <Text style={styles.itemNumberText}>{index + 1}</Text>
-                  </View>
+                  <Text style={styles.itemNumberText}>{String(index + 1).padStart(2, "0")}</Text>
                   <View style={styles.itemCopy}>
                     {item.title ? <Text style={styles.itemTitle}>{item.title}</Text> : null}
                     {item.description ? <Text style={styles.itemDescription}>{item.description}</Text> : null}
@@ -90,17 +89,17 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   content: { paddingHorizontal: 20, gap: 16 },
   backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
   wrapper: { gap: 16 },
-  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 14 },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 16 },
   headerCopy: { gap: 5 },
-  kicker: { color: colors.gold, fontSize: 13, fontFamily: fonts.bold },
-  title: { color: colors.text, fontSize: 32, lineHeight: 36, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: fonts.medium },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  kicker: { color: colors.gold, fontSize: 12, letterSpacing: 1.7, fontFamily: fonts.extraBold },
+  title: { color: "#FFFFFF", fontSize: 35, lineHeight: 39, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 15, lineHeight: 22, fontFamily: fonts.medium },
   dateChip: { alignSelf: "flex-start", minHeight: 34, borderRadius: 999, backgroundColor: colors.gold, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 7 },
   dateText: { color: "#FFFFFF", fontSize: 13, fontFamily: fonts.black },
   list: { gap: 12 },
-  itemCard: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 14, flexDirection: "row", gap: 12 },
-  itemNumber: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
-  itemNumberText: { color: "#FFFFFF", fontSize: 14, fontFamily: fonts.black },
+  itemCard: { borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  itemNumberText: { width: 28, color: colors.gold, fontSize: 12, fontFamily: fonts.black, paddingTop: 4 },
   itemCopy: { flex: 1, gap: 3 },
   itemTitle: { color: colors.text, fontSize: 18, lineHeight: 22, fontFamily: fonts.extraBold },
   itemDescription: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.medium }
