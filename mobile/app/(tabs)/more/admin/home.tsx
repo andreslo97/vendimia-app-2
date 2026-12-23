@@ -70,7 +70,7 @@ export default function AdminHomeScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.screen}>
       <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={[styles.content, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 120 }]} keyboardShouldPersistTaps="handled">
         <Pressable onPress={() => router.back()} style={styles.backButton}><Ionicons name="arrow-back" color={colors.text} size={22} /></Pressable>
-        <View style={styles.header}><Text style={styles.title}>Contenido de Inicio</Text><Text style={styles.subtitle}>Edita los textos principales sin tocar la base de datos.</Text></View>
+        <View style={styles.header}><View style={styles.headerIcon}><Ionicons name="home-outline" color={colors.gold} size={24} /></View><Text style={styles.kicker}>CONTENIDO PRINCIPAL</Text><Text style={styles.title}>Contenido de Inicio</Text><Text style={styles.subtitle}>Edita los textos principales sin tocar la base de datos.</Text></View>
 
         {data.header ? (
           <View style={styles.section}>
@@ -126,17 +126,19 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
-  header: { gap: 6 },
-  title: { color: colors.text, fontSize: 28, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 20 },
-  section: { padding: 16, gap: 11, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 22, gap: 6 },
+  headerIcon: { width: 46, height: 46, borderRadius: 17, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  kicker: { color: colors.gold, fontSize: 10, letterSpacing: 1.5, fontFamily: fonts.extraBold },
+  title: { color: "#FFFFFF", fontSize: 31, lineHeight: 35, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 14, lineHeight: 20 },
+  section: { padding: 16, gap: 11, borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
   fieldLabel: { color: colors.textSecondary, fontSize: 12, fontFamily: fonts.bold, marginBottom: -5 },
-  input: { minHeight: 50, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, color: colors.text, paddingHorizontal: 13 },
+  input: { minHeight: 50, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 13 },
   area: { minHeight: 90, paddingTop: 13 },
-  preview: { width: "100%", height: 150, borderRadius: 16, resizeMode: "cover", borderWidth: 1, borderColor: colors.gold },
-  attachButton: { minHeight: 50, borderRadius: 16, borderWidth: 1.5, borderColor: colors.gold, backgroundColor: colors.orangeSoft, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  preview: { width: "100%", height: 150, borderRadius: 16, resizeMode: "cover", borderWidth: 1, borderColor: colors.line },
+  attachButton: { minHeight: 50, borderRadius: 16, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.orangeSoft, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   attachText: { color: colors.gold, fontSize: 13, fontFamily: fonts.extraBold },
   button: { minHeight: 50, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#FFFFFF", fontFamily: fonts.extraBold }

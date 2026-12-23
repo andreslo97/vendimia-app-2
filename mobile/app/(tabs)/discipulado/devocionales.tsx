@@ -132,6 +132,8 @@ export default function DevotionalsScreen() {
 
       {data?.content ? (
         <View style={styles.header}>
+          <View style={styles.headerIcon}><Ionicons name="sunny-outline" color={colors.gold} size={25} /></View>
+          <Text style={styles.kicker}>TIEMPO CON DIOS</Text>
           {data.content.title ? <Text style={styles.title}>{data.content.title}</Text> : null}
           {data.content.subtitle ? <Text style={styles.subtitle}>{data.content.subtitle}</Text> : null}
         </View>
@@ -223,34 +225,36 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 14 },
-  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
-  header: { gap: 6 },
-  title: { color: colors.text, fontSize: 31, fontWeight: "900" },
-  subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 22 },
-  dailyCard: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 10 },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 7 },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  kicker: { color: colors.gold, fontSize: 11, letterSpacing: 1.7, fontWeight: "800" },
+  title: { color: "#FFFFFF", fontSize: 34, lineHeight: 38, fontWeight: "900" },
+  subtitle: { color: "#D6D2C8", fontSize: 15, lineHeight: 22 },
+  dailyCard: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 10 },
   dailyIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   dailyTitle: { color: colors.text, fontSize: 22, lineHeight: 28, fontWeight: "900" },
   dailyVerse: { color: colors.gold, fontSize: 15, lineHeight: 22, fontWeight: "800" },
   dailyBody: { color: colors.textSecondary, fontSize: 15, lineHeight: 23 },
-  formCard: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 14, gap: 12 },
+  formCard: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 12 },
   input: { minHeight: 48, color: colors.text, fontSize: 15, borderBottomWidth: 1, borderBottomColor: colors.line },
   textArea: { minHeight: 120, color: colors.text, fontSize: 15, lineHeight: 22 },
-  submitButton: { minHeight: 48, borderRadius: 18, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  submitButton: { minHeight: 50, borderRadius: 25, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   disabledButton: { opacity: 0.55 },
   submitText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
-  cancelButton: { minHeight: 44, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  cancelButton: { minHeight: 44, borderRadius: 18, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
   cancelText: { color: colors.textSecondary, fontSize: 14, fontWeight: "700" },
-  noteCard: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 8 },
+  noteCard: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 8 },
   noteHeader: { flexDirection: "row", justifyContent: "space-between", gap: 10 },
   reference: { color: colors.gold, fontSize: 13, fontWeight: "800", flex: 1 },
   date: { color: colors.textSecondary, fontSize: 12 },
   noteTitle: { color: colors.text, fontSize: 18, fontWeight: "800" },
   noteBody: { color: colors.textSecondary, fontSize: 14, lineHeight: 21 },
   noteActions: { flexDirection: "row", gap: 10, marginTop: 8 },
-  editButton: { flex: 1, minHeight: 42, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  editButton: { flex: 1, minHeight: 42, borderRadius: 18, borderWidth: 1, borderColor: colors.line, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   editText: { color: colors.text, fontSize: 13, fontWeight: "700" },
   deleteButton: { flex: 1, minHeight: 42, borderRadius: 18, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   deleteText: { color: colors.danger, fontSize: 13, fontWeight: "700" },
-  emptyCard: { borderRadius: 18, borderWidth: 1, borderColor: colors.gold, padding: 18, backgroundColor: colors.cardDark },
+  emptyCard: { borderRadius: 18, borderWidth: 1, borderColor: colors.line, padding: 18, backgroundColor: colors.cardDark },
   emptyText: { color: colors.textSecondary, fontSize: 14, lineHeight: 21 }
 });

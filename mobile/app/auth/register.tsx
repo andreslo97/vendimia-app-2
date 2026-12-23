@@ -299,7 +299,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     height: 82,
     borderRadius: 41,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.line,
     backgroundColor: colors.cardDark,
     alignItems: "center",
     justifyContent: "center"
@@ -318,7 +318,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     minHeight: 54,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.line,
     backgroundColor: colors.cardDark,
     flexDirection: "row",
     alignItems: "center",
@@ -341,7 +341,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     minHeight: 38,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.line,
     backgroundColor: colors.background,
     flexDirection: "row",
     alignItems: "center",
@@ -362,7 +362,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   modalPanel: {
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.line,
     backgroundColor: colors.cardDark,
     padding: 14,
     gap: 6

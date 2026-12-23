@@ -5,6 +5,9 @@ import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Styl
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChurchGroupContactsData, getChurchGroupContactsData } from "@/services/churchGroupContactsService";
+import { useAuth } from "@/hooks/use-auth";
+import { getPreferredChurchLocation } from "@/services/churchPreferenceService";
+import { getChurchLocationsData } from "@/services/churchLocationsService";
 import { AppColors } from "@/theme/colors";
 import { useTheme } from "@/theme/theme";
 import { fonts } from "@/theme/fonts";
@@ -14,15 +17,29 @@ export default function GroupContactsScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const [data, setData] = useState<ChurchGroupContactsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [preferredLocationId, setPreferredLocationId] = useState<number | null>(null);
+  const [preferredLocationName, setPreferredLocationName] = useState<string | null>(null);
+  const [showAllLocations, setShowAllLocations] = useState(false);
 
   const load = async () => setData(await getChurchGroupContactsData());
 
   useEffect(() => {
     load().finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    Promise.all([getPreferredChurchLocation(user.id), getChurchLocationsData()]).then(([locationId, locations]) => {
+      setPreferredLocationId(locationId);
+      setPreferredLocationName(locations.locations.find((location) => location.id === locationId)?.name ?? null);
+    }).catch(() => undefined);
+  }, [user?.id]);
+
+  const visibleContacts = data?.contacts.filter((contact) => showAllLocations || !preferredLocationId || contact.location_id == null || contact.location_id === preferredLocationId) ?? [];
 
   const refresh = async () => {
     setRefreshing(true);
@@ -59,41 +76,48 @@ export default function GroupContactsScreen() {
 
       {data?.header ? (
         <View style={styles.header}>
-          {data.header.menu_title ? <Text style={styles.kicker}>{data.header.menu_title}</Text> : null}
+          <View style={styles.headerIcon}><Ionicons name="people-outline" color={colors.gold} size={25} /></View>
+          <Text style={styles.kicker}>GRUPOS PEQUEÑOS</Text>
           {data.header.screen_title ? <Text style={styles.title}>{data.header.screen_title}</Text> : null}
           {data.header.subtitle ? <Text style={styles.subtitle}>{data.header.subtitle}</Text> : null}
         </View>
       ) : null}
 
-      {data?.contacts.length ? (
+      {preferredLocationId && preferredLocationName ? (
+        <Pressable onPress={() => setShowAllLocations((current) => !current)} style={styles.locationFilter}>
+          <Ionicons color={colors.gold} name={showAllLocations ? "globe-outline" : "location-outline"} size={18} />
+          <Text style={styles.locationFilterText}>{showAllLocations ? "Grupos de todas las sedes" : `Mi sede: ${preferredLocationName}`}</Text>
+          <Text style={styles.locationFilterAction}>{showAllLocations ? "Usar mi sede" : "Ver todas"}</Text>
+        </Pressable>
+      ) : null}
+
+      {visibleContacts.length ? (
         <View style={styles.list}>
-          {data.contacts.map((contact) => (
+          {visibleContacts.map((contact, index) => (
             <View key={contact.id} style={styles.card}>
               <View style={styles.cardTop}>
-                <View style={styles.iconBubble}>
-                  <Ionicons name="people" color="#FFFFFF" size={22} />
-                </View>
+                <Text style={styles.cardNumber}>{String(index + 1).padStart(2, "0")}</Text>
                 <View style={styles.cardTitleWrap}>
                   <Text style={styles.groupName}>{contact.group_name}</Text>
                   <Text style={styles.contactName}>{contact.contact_name}</Text>
                 </View>
+                <Ionicons name="arrow-forward" color={colors.gold} size={20} />
               </View>
 
-              {contact.email ? (
-                <Pressable onPress={() => openEmail(contact.email)} style={styles.actionRow}>
-                  <Ionicons name="mail" color={colors.gold} size={18} />
-                  <Text style={styles.actionText}>{contact.email}</Text>
-                  <Ionicons name="open-outline" color={colors.textSecondary} size={17} />
-                </Pressable>
-              ) : null}
-
-              {contact.phone ? (
-                <Pressable onPress={() => openPhone(contact.phone)} style={styles.actionRow}>
-                  <Ionicons name="call" color={colors.gold} size={18} />
-                  <Text style={styles.actionText}>{contact.phone}</Text>
-                  <Ionicons name="open-outline" color={colors.textSecondary} size={17} />
-                </Pressable>
-              ) : null}
+              <View style={styles.actions}>
+                {contact.phone ? (
+                  <Pressable onPress={() => openPhone(contact.phone)} style={styles.primaryAction}>
+                    <Ionicons name="call-outline" color="#FFFFFF" size={18} />
+                    <Text style={styles.primaryActionText}>Llamar</Text>
+                  </Pressable>
+                ) : null}
+                {contact.email ? (
+                  <Pressable onPress={() => openEmail(contact.email)} style={styles.secondaryAction}>
+                    <Ionicons name="mail-outline" color={colors.text} size={18} />
+                    <Text style={styles.secondaryActionText}>Escribir</Text>
+                  </Pressable>
+                ) : null}
+              </View>
 
               {contact.notes ? <Text style={styles.notes}>{contact.notes}</Text> : null}
             </View>
@@ -113,21 +137,28 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
-  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 5 },
-  kicker: { color: colors.gold, fontSize: 13, fontFamily: fonts.bold },
-  title: { color: colors.text, fontSize: 31, lineHeight: 36, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: fonts.medium },
+  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 7 },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  kicker: { color: colors.gold, fontSize: 12, letterSpacing: 2, fontFamily: fonts.extraBold },
+  title: { color: "#FFFFFF", fontSize: 35, lineHeight: 39, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 15, lineHeight: 22, fontFamily: fonts.medium },
   list: { gap: 12 },
-  card: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 13 },
+  locationFilter: { minHeight: 50, paddingHorizontal: 14, borderRadius: 18, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  locationFilterText: { flex: 1, color: colors.text, fontSize: 11, fontFamily: fonts.bold },
+  locationFilterAction: { color: colors.gold, fontSize: 10, fontFamily: fonts.extraBold },
+  card: { borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 14 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  iconBubble: { width: 42, height: 42, borderRadius: 16, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  cardNumber: { width: 28, color: colors.gold, fontSize: 12, fontFamily: fonts.extraBold },
   cardTitleWrap: { flex: 1, gap: 2 },
   groupName: { color: colors.text, fontSize: 19, lineHeight: 23, fontFamily: fonts.extraBold },
   contactName: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.medium },
-  actionRow: { minHeight: 42, borderRadius: 10, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 9 },
-  actionText: { flex: 1, color: colors.text, fontSize: 13, lineHeight: 18, fontFamily: fonts.medium },
+  actions: { flexDirection: "row", gap: 10 },
+  primaryAction: { minHeight: 42, borderRadius: 21, backgroundColor: colors.gold, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  primaryActionText: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.extraBold },
+  secondaryAction: { minHeight: 42, borderRadius: 21, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  secondaryActionText: { color: colors.text, fontSize: 12, fontFamily: fonts.extraBold },
   notes: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, fontFamily: fonts.regular },
-  emptyCard: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, alignItems: "center", gap: 10 },
+  emptyCard: { borderRadius: 16, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, alignItems: "center", gap: 10 },
   emptyText: { color: colors.textSecondary, fontSize: 14, textAlign: "center", fontFamily: fonts.medium }
 });

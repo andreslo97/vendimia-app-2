@@ -12,8 +12,8 @@ import { runRefresh } from "@/utils/refresh";
 
 export default function DiscipleshipScreen() {
   const insets = useSafeAreaInsets();
-  const { colors, resolvedTheme } = useTheme();
-  const styles = useMemo(() => createStyles(colors, resolvedTheme), [colors, resolvedTheme]);
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [data, setData] = useState<DiscipleshipData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -45,10 +45,10 @@ export default function DiscipleshipScreen() {
     >
       <View style={styles.topBar}><Text style={styles.topBarTitle}>Devocional</Text><View style={styles.topIcon}><Ionicons name="book-outline" color={colors.gold} size={22} /></View></View>
       <View style={styles.hero}>
-        <View style={styles.heroOrb} /><Ionicons name="book-outline" color="#FFFFFF" size={38} />
+        <View style={styles.heroIcon}><Ionicons name="book-outline" color={colors.gold} size={27} /></View>
+        <Text style={styles.heroKicker}>CRECE EN COMUNIDAD</Text>
         <Text style={styles.heroTitle}>{data?.header?.title || "Crece en la Palabra"}</Text>
         <Text style={styles.heroSubtitle}>{data?.header?.subtitle || "Recursos para caminar, aprender y crecer cada día."}</Text>
-        <Ionicons name="leaf-outline" color="rgba(255,255,255,0.22)" size={145} style={styles.heroArt} />
       </View>
 
       <View style={styles.grid}>
@@ -58,9 +58,8 @@ export default function DiscipleshipScreen() {
             onPress={() => item.route && router.push(item.route as never)}
             style={({ pressed }) => [styles.moduleCard, pressed && styles.pressed]}
           >
-            <View style={styles.iconBubble}>
-              <Ionicons name={(item.icon_name ?? "book-outline") as keyof typeof Ionicons.glyphMap} color={colors.gold} size={26} />
-            </View>
+            <Text style={styles.moduleNumber}>{String(index + 1).padStart(2, "0")}</Text>
+            <View style={styles.iconBubble}><Ionicons name={(item.icon_name ?? "book-outline") as keyof typeof Ionicons.glyphMap} color={colors.gold} size={25} /></View>
             <View style={styles.moduleCopy}>{item.title ? <Text style={styles.cardTitle}>{item.title}</Text> : null}{item.description ? <Text style={styles.body}>{item.description}</Text> : null}</View>
             <Ionicons name="chevron-forward" color={colors.gold} size={20} />
           </Pressable>
@@ -70,18 +69,19 @@ export default function DiscipleshipScreen() {
   );
 }
 
-const createStyles = (colors: AppColors, mode: "light" | "dark") => StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 18, gap: 18 },
-  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" }, topBarTitle: { color: colors.text, fontSize: 25, fontFamily: fonts.black }, topIcon: { width: 45, height: 45, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
-  hero: { minHeight: 180, marginHorizontal: -18, backgroundColor: mode === "dark" ? "#9C3714" : "#FF6512", paddingHorizontal: 24, paddingVertical: 24, overflow: "hidden" }, heroOrb: { position: "absolute", width: 340, height: 190, borderRadius: 170, backgroundColor: mode === "dark" ? "#CB541B" : "#FFAA35", right: -120, bottom: -95, transform: [{ rotate: "-8deg" }] }, heroTitle: { color: "#FFFFFF", fontSize: 28, lineHeight: 33, fontFamily: fonts.black, marginTop: 6, maxWidth: "80%" }, heroSubtitle: { color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 20, fontFamily: fonts.medium, marginTop: 3, maxWidth: "72%" }, heroArt: { position: "absolute", right: 12, bottom: -35 },
+  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" }, topBarTitle: { color: colors.text, fontSize: 25, fontFamily: fonts.black }, topIcon: { width: 45, height: 45, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  hero: { minHeight: 220, borderRadius: 28, backgroundColor: "#242422", padding: 24, overflow: "hidden" }, heroIcon: { width: 50, height: 50, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 18 }, heroKicker: { color: colors.gold, fontSize: 11, letterSpacing: 1.8, fontFamily: fonts.extraBold }, heroTitle: { color: "#FFFFFF", fontSize: 34, lineHeight: 38, fontFamily: fonts.black, marginTop: 5, maxWidth: "92%" }, heroSubtitle: { color: "#D6D2C8", fontSize: 14, lineHeight: 21, fontFamily: fonts.medium, marginTop: 5, maxWidth: "90%" },
   appLabel: { color: colors.gold, fontSize: 13, fontWeight: "700" },
   title: { color: colors.text, fontSize: 31, fontWeight: "900" },
   subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 22 },
   grid: { gap: 12 },
-  moduleCard: { minHeight: 96, borderRadius: 23, borderWidth: 1.5, borderColor: colors.gold, backgroundColor: colors.cardDark, padding: 15, gap: 13, flexDirection: "row", alignItems: "center", shadowColor: colors.gold, shadowOpacity: 0.07, shadowRadius: 12, elevation: 2 },
-  iconBubble: { width: 54, height: 54, borderRadius: 18, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" }, moduleCopy: { flex: 1, gap: 4 },
+  moduleCard: { minHeight: 96, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, padding: 16, gap: 12, flexDirection: "row", alignItems: "center" },
+  moduleNumber: { color: colors.gold, width: 23, fontSize: 10, fontFamily: fonts.extraBold },
+  iconBubble: { width: 50, height: 50, borderRadius: 18, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" }, moduleCopy: { flex: 1, gap: 4 },
   cardTitle: { color: colors.text, fontSize: 17, fontFamily: fonts.extraBold },
   body: { color: colors.textSecondary, fontSize: 12, lineHeight: 18, fontFamily: fonts.regular }, pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] }
 });

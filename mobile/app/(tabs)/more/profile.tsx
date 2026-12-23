@@ -6,6 +6,8 @@ import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform,
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/hooks/use-auth";
+import { getPreferredChurchLocation, updatePreferredChurchLocation } from "@/services/churchPreferenceService";
+import { ChurchLocation, getChurchLocationsData } from "@/services/churchLocationsService";
 import { getPhoneCountryCodes, normalizePhoneNumber, PhoneCountryCode } from "@/services/phoneCountryService";
 import { supabase } from "@/services/supabase";
 import { AppColors } from "@/theme/colors";
@@ -50,6 +52,9 @@ export default function ProfileScreen() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [locations, setLocations] = useState<ChurchLocation[]>([]);
+  const [preferredLocationId, setPreferredLocationId] = useState<number | null>(null);
+  const [savingLocation, setSavingLocation] = useState(false);
 
   const selectedCountry = phoneCountryCodes.find(
     (country) => country.country_code === phoneCountryCode
@@ -70,6 +75,31 @@ export default function ProfileScreen() {
       })
       .catch(() => undefined);
   }, [profile?.phone_country_code]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    Promise.all([getChurchLocationsData(), getPreferredChurchLocation(user.id)])
+      .then(([locationData, preferredId]) => {
+        setLocations(locationData.locations);
+        setPreferredLocationId(preferredId);
+      })
+      .catch(() => undefined);
+  }, [user?.id]);
+
+  const selectPreferredLocation = async (locationId: number | null) => {
+    if (!user?.id || savingLocation) return;
+    const previous = preferredLocationId;
+    setPreferredLocationId(locationId);
+    try {
+      setSavingLocation(true);
+      await updatePreferredChurchLocation(user.id, locationId);
+    } catch {
+      setPreferredLocationId(previous);
+      Alert.alert("Configuración pendiente", "Ejecuta la migración de Vendimia Casa en Supabase antes de guardar tu sede principal.");
+    } finally {
+      setSavingLocation(false);
+    }
+  };
 
   const loadChangeLogs = async () => {
     const { data, error } = await supabase
@@ -192,8 +222,11 @@ export default function ProfileScreen() {
               <Ionicons name="camera" color={colors.background} size={14} />
             </View>
           </Pressable>
-          <Text style={styles.title}>Perfil y cuenta</Text>
-          <Text style={styles.subtitle}>Actualiza tu información personal y credenciales de acceso.</Text>
+          <View style={styles.headerCopy}>
+            <Text style={styles.kicker}>TU ESPACIO PERSONAL</Text>
+            <Text style={styles.title}>Perfil y cuenta</Text>
+            <Text style={styles.subtitle}>Actualiza tu información personal y credenciales de acceso.</Text>
+          </View>
         </View>
 
         <View style={styles.section}>
@@ -222,6 +255,35 @@ export default function ProfileScreen() {
             })}
           </View>
         </View>
+
+        {locations.length ? (
+          <View style={styles.section}>
+            <View style={styles.appearanceHeader}>
+              <View style={[styles.appearanceIcon, { backgroundColor: colors.orangeSoft }]}>
+                <Ionicons name="location-outline" color={colors.gold} size={20} />
+              </View>
+              <View style={styles.appearanceCopy}>
+                <Text style={styles.sectionTitle}>Mi sede</Text>
+                <Text style={styles.appearanceDescription}>Personaliza eventos, horarios y avisos. Puedes seguir viendo el contenido de todas las sedes.</Text>
+              </View>
+            </View>
+            <View style={styles.locationOptions}>
+              <Pressable disabled={savingLocation} onPress={() => selectPreferredLocation(null)} style={[styles.locationOption, preferredLocationId === null && styles.locationOptionActive]}>
+                <Ionicons color={preferredLocationId === null ? "#FFFFFF" : colors.gold} name="globe-outline" size={18} />
+                <Text style={[styles.locationOptionText, preferredLocationId === null && styles.locationOptionTextActive]}>Todas</Text>
+              </Pressable>
+              {locations.map((location) => {
+                const active = preferredLocationId === location.id;
+                return (
+                  <Pressable disabled={savingLocation} key={location.id} onPress={() => selectPreferredLocation(location.id)} style={[styles.locationOption, active && styles.locationOptionActive]}>
+                    <Ionicons color={active ? "#FFFFFF" : colors.gold} name="location-outline" size={18} />
+                    <Text numberOfLines={1} style={[styles.locationOptionText, active && styles.locationOptionTextActive]}>{location.name}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Información personal</Text>
@@ -387,8 +449,10 @@ export default function ProfileScreen() {
 const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 18 },
-  backButton: { width: 44, height: 44, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold },
-  header: { alignItems: "center", gap: 8, paddingVertical: 8 },
+  backButton: { width: 44, height: 44, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.line },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 22, flexDirection: "row", alignItems: "center", gap: 16 },
+  headerCopy: { flex: 1, gap: 5 },
+  kicker: { color: colors.gold, fontSize: 10, letterSpacing: 1.5, fontFamily: fonts.extraBold },
   appearanceHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
   appearanceIcon: { width: 42, height: 42, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   appearanceCopy: { flex: 1, gap: 2 },
@@ -396,21 +460,26 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   themeSelector: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
   themeOption: { flex: 1, minHeight: 44, borderRadius: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 5 },
   themeOptionText: { fontSize: 11, fontFamily: fonts.bold },
-  avatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.cardDark, borderWidth: 3, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
-  avatarImage: { width: 92, height: 92, borderRadius: 46 },
+  avatar: { width: 78, height: 78, borderRadius: 39, backgroundColor: "#343431", borderWidth: 2, borderColor: colors.gold, alignItems: "center", justifyContent: "center" },
+  avatarImage: { width: 74, height: 74, borderRadius: 37 },
   avatarBadge: { position: "absolute", right: 2, bottom: 2, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.background },
-  title: { color: colors.text, fontSize: 28, fontFamily: fonts.black, textAlign: "center" },
-  subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular, textAlign: "center" },
-  section: { borderRadius: 23, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.gold, padding: 16, gap: 12 },
+  title: { color: "#FFFFFF", fontSize: 27, lineHeight: 31, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 12, lineHeight: 18, fontFamily: fonts.regular },
+  section: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 13 },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
+  locationOptions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  locationOption: { minHeight: 43, maxWidth: "100%", borderRadius: 999, paddingHorizontal: 13, flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line },
+  locationOptionActive: { backgroundColor: colors.gold, borderColor: colors.line },
+  locationOptionText: { maxWidth: 190, color: colors.text, fontSize: 11, fontFamily: fonts.bold },
+  locationOptionTextActive: { color: "#FFFFFF" },
   inputWrap: { minHeight: 54, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
   input: { flex: 1, minHeight: 54, color: colors.text, fontSize: 16, fontFamily: fonts.regular },
   countrySelector: { minHeight: 58, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
   countrySelectorText: { flex: 1, gap: 3 },
   countrySelectorLabel: { color: colors.textSecondary, fontSize: 11, fontFamily: fonts.medium },
   countrySelectorValue: { color: colors.text, fontSize: 15, fontFamily: fonts.bold },
-  button: { minHeight: 54, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold, marginTop: 4 },
-  buttonSecondary: { minHeight: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.gold, marginTop: 4 },
+  button: { minHeight: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold, marginTop: 4 },
+  buttonSecondary: { minHeight: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.line, marginTop: 4 },
   buttonPressed: { opacity: 0.88 },
   buttonDisabled: { opacity: 0.7 },
   buttonText: { color: "#FFFFFF", fontSize: 15, fontFamily: fonts.black },
@@ -421,11 +490,11 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   logTitle: { color: colors.text, fontSize: 14, fontFamily: fonts.bold },
   logDate: { color: colors.textSecondary, fontSize: 12, fontFamily: fonts.regular, marginTop: 2 },
   emptyText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },
-  dangerSection: { borderRadius: 8, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: "rgba(239,68,68,0.45)", padding: 16, gap: 12 },
+  dangerSection: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: "rgba(239,68,68,0.32)", padding: 18, gap: 12 },
   dangerHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
   dangerTitle: { color: colors.danger, fontSize: 18, fontFamily: fonts.extraBold },
   dangerDescription: { color: colors.textSecondary, fontSize: 13, lineHeight: 20, fontFamily: fonts.regular },
-  deleteButton: { minHeight: 50, borderRadius: 8, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  deleteButton: { minHeight: 50, borderRadius: 25, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   deleteButtonText: { color: colors.danger, fontSize: 14, fontFamily: fonts.bold },
   modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.72)", justifyContent: "center", padding: 22 },
   modalPanel: { maxHeight: "70%", borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, padding: 15, gap: 10 },

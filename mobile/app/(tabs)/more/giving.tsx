@@ -58,11 +58,17 @@ export default function GivingScreen() {
       {account ? (
         <>
           <View style={styles.header}>
+            <View style={styles.headerIcon}><Ionicons name="heart-outline" color={colors.gold} size={26} /></View>
+            <Text style={styles.kicker}>GENEROSIDAD</Text>
             {account.screen_title ? <Text style={styles.title}>{account.screen_title}</Text> : null}
             {account.subtitle ? <Text style={styles.subtitle}>{account.subtitle}</Text> : null}
           </View>
 
           <View style={styles.card}>
+            <View style={styles.cardHeading}>
+              <Text style={styles.cardKicker}>DATOS PARA TU APORTE</Text>
+              <Text style={styles.cardTitle}>Transferencia bancaria</Text>
+            </View>
             {account.qr_image_url ? (
               <View style={styles.qrWrap}>
                 <Image resizeMode="contain" source={{ uri: account.qr_image_url }} style={styles.qrImage} />
@@ -112,16 +118,21 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
-  header: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 6 },
-  title: { color: colors.gold, fontSize: 31, lineHeight: 36, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: fonts.medium },
-  card: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 18, gap: 18 },
-  qrWrap: { borderRadius: 18, backgroundColor: colors.text, padding: 14, alignItems: "center", justifyContent: "center" },
+  backButton: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 7 },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  kicker: { color: colors.gold, fontSize: 12, letterSpacing: 2, fontFamily: fonts.extraBold },
+  title: { color: "#FFFFFF", fontSize: 35, lineHeight: 39, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 15, lineHeight: 22, fontFamily: fonts.medium },
+  card: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 18 },
+  cardHeading: { gap: 3 },
+  cardKicker: { color: colors.gold, fontSize: 11, letterSpacing: 1.2, fontFamily: fonts.extraBold },
+  cardTitle: { color: colors.text, fontSize: 22, lineHeight: 27, fontFamily: fonts.black },
+  qrWrap: { borderRadius: 22, backgroundColor: "#FFFFFF", padding: 14, alignItems: "center", justifyContent: "center" },
   qrImage: { width: "100%", aspectRatio: 1, borderRadius: 16 },
-  qrPlaceholder: { aspectRatio: 1, borderRadius: 18, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
+  qrPlaceholder: { aspectRatio: 1, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   infoList: { gap: 10 },
-  infoRow: { borderRadius: 16, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.gold, padding: 14, gap: 4 },
+  infoRow: { borderRadius: 16, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 4 },
   label: { color: colors.gold, fontSize: 12, fontFamily: fonts.bold },
   value: { flex: 1, color: colors.text, fontSize: 19, lineHeight: 24, fontFamily: fonts.extraBold },
   copyRow: { flexDirection: "row", alignItems: "center", gap: 10 },

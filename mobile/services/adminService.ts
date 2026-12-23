@@ -2,6 +2,7 @@ import { supabase } from "@/services/supabase";
 
 export type AdminEvent = {
   id: number;
+  location_id?: number | null;
   title: string | null;
   description: string | null;
   event_date: string | null;
@@ -116,6 +117,7 @@ export type AdminChurchGroupContact = {
   notes: string | null;
   sort_order: number;
   is_active: boolean;
+  location_id?: number | null;
 };
 
 export const logAdminAction = async (
@@ -137,13 +139,14 @@ export const logAdminAction = async (
 };
 
 export const getAdminEvents = async () => {
-  const { data, error } = await supabase
+  const current = await supabase
     .from("events")
-    .select("id,title,description,event_date,event_time,location,maps_url,image_url,show_on_home,home_sort_order,is_active")
+    .select("id,location_id,title,description,event_date,event_time,location,maps_url,image_url,show_on_home,home_sort_order,is_active")
     .order("event_date", { ascending: false });
-
-  if (error) throw error;
-  return (data ?? []) as AdminEvent[];
+  if (!current.error) return (current.data ?? []) as AdminEvent[];
+  const legacy = await supabase.from("events").select("id,title,description,event_date,event_time,location,maps_url,image_url,show_on_home,home_sort_order,is_active").order("event_date", { ascending: false });
+  if (legacy.error) throw legacy.error;
+  return (legacy.data ?? []) as AdminEvent[];
 };
 
 export const saveAdminEvent = async (
@@ -151,6 +154,7 @@ export const saveAdminEvent = async (
   event: Omit<AdminEvent, "id"> & { id?: number }
 ) => {
   const payload = {
+    location_id: event.location_id ?? null,
     title: event.title?.trim() || null,
     description: event.description?.trim() || null,
     event_date: event.event_date || null,
@@ -164,14 +168,25 @@ export const saveAdminEvent = async (
   };
 
   if (event.id) {
-    const { error } = await supabase.from("events").update(payload).eq("id", event.id);
+    let { error } = await supabase.from("events").update(payload).eq("id", event.id);
+    if (error && event.location_id == null && error.message.includes("location_id")) {
+      const { location_id: _locationId, ...legacyPayload } = payload;
+      error = (await supabase.from("events").update(legacyPayload).eq("id", event.id)).error;
+    }
     if (error) throw error;
     await logAdminAction(adminUserId, "events", "update", "events", event.id, payload);
     return;
   }
 
-  const { data, error } = await supabase.from("events").insert(payload).select("id").single();
+  let { data, error } = await supabase.from("events").insert(payload).select("id").single();
+  if (error && event.location_id == null && error.message.includes("location_id")) {
+    const { location_id: _locationId, ...legacyPayload } = payload;
+    const legacy = await supabase.from("events").insert(legacyPayload).select("id").single();
+    data = legacy.data;
+    error = legacy.error;
+  }
   if (error) throw error;
+  if (!data) throw new Error("No fue posible obtener el evento creado.");
   await logAdminAction(adminUserId, "events", "create", "events", data.id, payload);
 };
 
@@ -486,7 +501,7 @@ export const saveAdminHomeFeaturedSong = async (
 };
 
 export const getAdminChurchGroupContacts = async () => {
-  const [headerResult, contactsResult] = await Promise.all([
+  const [headerResult, currentContacts] = await Promise.all([
     supabase
       .from("church_group_contacts_header")
       .select("id,menu_title,screen_title,subtitle,is_active")
@@ -495,10 +510,13 @@ export const getAdminChurchGroupContacts = async () => {
       .maybeSingle(),
     supabase
       .from("church_group_contacts")
-      .select("id,group_name,contact_name,email,phone,notes,sort_order,is_active")
+      .select("id,group_name,contact_name,email,phone,notes,location_id,sort_order,is_active")
       .order("sort_order", { ascending: true })
       .order("id", { ascending: true })
   ]);
+  const contactsResult = currentContacts.error
+    ? await supabase.from("church_group_contacts").select("id,group_name,contact_name,email,phone,notes,sort_order,is_active").order("sort_order", { ascending: true }).order("id", { ascending: true })
+    : currentContacts;
 
   if (headerResult.error) throw headerResult.error;
   if (contactsResult.error) throw contactsResult.error;
@@ -542,6 +560,7 @@ export const saveAdminChurchGroupContact = async (
     email: contact.email?.trim() || null,
     phone: contact.phone?.trim() || null,
     notes: contact.notes?.trim() || null,
+    location_id: contact.location_id ?? null,
     sort_order: contact.sort_order,
     is_active: contact.is_active,
     updated_at: new Date().toISOString()

@@ -9,6 +9,7 @@ type Body = {
   title?: string;
   body?: string;
   targetRole?: string | null;
+  targetLocationId?: number | null;
 };
 
 type PushToken = {
@@ -67,20 +68,20 @@ const isSuperAdmin = async (authHeader: string | null) => {
   return { ok: profile?.role === "super_admin", userId: userData.user.id };
 };
 
-const getTokens = async (targetRole?: string | null) => {
+const getAudienceUserIds = async (targetRole?: string | null, targetLocationId?: number | null) => {
+  if (!targetRole && !targetLocationId) return null;
+  let query = adminClient.from("profiles").select("id").eq("is_active", true);
+  if (targetRole) query = query.eq("role", targetRole);
+  if (targetLocationId) query = query.eq("preferred_location_id", targetLocationId);
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data ?? []).map((profile) => profile.id);
+};
+
+const getTokens = async (targetRole?: string | null, targetLocationId?: number | null) => {
   let userIds: string[] | null = null;
-
-  if (targetRole) {
-    const { data: profiles, error: profilesError } = await adminClient
-      .from("profiles")
-      .select("id")
-      .eq("role", targetRole);
-
-    if (profilesError) throw profilesError;
-    userIds = (profiles ?? []).map((profile) => profile.id);
-
-    if (!userIds.length) return [];
-  }
+  userIds = await getAudienceUserIds(targetRole, targetLocationId);
+  if (userIds && !userIds.length) return [];
 
   let query = adminClient
     .from("user_push_tokens")
@@ -101,18 +102,9 @@ const getTokens = async (targetRole?: string | null) => {
   })) as PushToken[];
 };
 
-const getTokenDiagnostics = async (targetRole?: string | null) => {
+const getTokenDiagnostics = async (targetRole?: string | null, targetLocationId?: number | null) => {
   let userIds: string[] | null = null;
-
-  if (targetRole) {
-    const { data: profiles, error: profilesError } = await adminClient
-      .from("profiles")
-      .select("id")
-      .eq("role", targetRole);
-
-    if (profilesError) throw profilesError;
-    userIds = (profiles ?? []).map((profile) => profile.id);
-  }
+  userIds = await getAudienceUserIds(targetRole, targetLocationId);
 
   let query = adminClient
     .from("user_push_tokens")
@@ -201,6 +193,7 @@ Deno.serve(async (req) => {
   const title = payload.title?.trim();
   const body = payload.body?.trim();
   const targetRole = payload.targetRole?.trim() || null;
+  const targetLocationId = Number.isInteger(payload.targetLocationId) ? payload.targetLocationId ?? null : null;
 
   if (!title || !body) {
     return new Response(JSON.stringify({ error: "Title and body are required" }), {
@@ -229,8 +222,8 @@ Deno.serve(async (req) => {
     });
   }
 
-  const tokens = await getTokens(targetRole);
-  const diagnostics = tokens.length ? null : await getTokenDiagnostics(targetRole);
+  const tokens = await getTokens(targetRole, targetLocationId);
+  const diagnostics = tokens.length ? null : await getTokenDiagnostics(targetRole, targetLocationId);
   const { data: notification, error: notificationError } = await adminClient
     .from("notifications")
     .insert({
@@ -238,6 +231,7 @@ Deno.serve(async (req) => {
       title,
       body,
       target_role: targetRole,
+      location_id: targetLocationId,
       notification_type: "manual",
       route: master.route,
       sent_at: new Date().toISOString(),
@@ -284,6 +278,7 @@ Deno.serve(async (req) => {
       ok: failed === 0,
       sent: accepted,
       attempted: tokens.length,
+      target_location_id: targetLocationId,
       token_filter: "app_ownership in (standalone,bare)",
       diagnostics,
       push_diagnostics: pushDiagnostics,

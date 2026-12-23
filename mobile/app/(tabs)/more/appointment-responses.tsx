@@ -79,6 +79,8 @@ export default function AppointmentResponsesScreen() {
         </Pressable>
 
         <View style={styles.header}>
+          <View style={styles.headerIcon}><Ionicons name="chatbubbles-outline" color={colors.gold} size={25} /></View>
+          <Text style={styles.kicker}>ACOMPAÑAMIENTO PASTORAL</Text>
           <Text style={styles.title}>Responder citas</Text>
           <Text style={styles.subtitle}>Revisa solicitudes pastorales y actualiza su estado.</Text>
         </View>
@@ -87,12 +89,13 @@ export default function AppointmentResponsesScreen() {
           {loading ? (
             <ActivityIndicator color={colors.gold} />
           ) : appointments.length ? (
-            appointments.map((appointment) => {
+            appointments.map((appointment, index) => {
               const appointmentProfile = profilesById[appointment.user_id];
               const phone = [appointmentProfile?.phone_country_code, appointmentProfile?.phone_number].filter(Boolean).join(" ");
 
               return (
                 <View key={appointment.id} style={styles.appointmentItem}>
+                  <Text style={styles.appointmentNumber}>{String(index + 1).padStart(2, "0")}</Text>
                   <View style={styles.appointmentHeader}>
                     <Text style={styles.appointmentTitle}>{appointment.appointment_date} · {appointment.appointment_time.slice(0, 5)}</Text>
                     <Text style={[styles.status, styles[`status_${appointment.status}`]]}>{appointmentStatusLabels[appointment.status]}</Text>
@@ -132,19 +135,22 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
-  header: { gap: 6 },
-  title: { color: colors.text, fontSize: 30, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  section: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 14 },
-  appointmentItem: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 14, gap: 8 },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 7 },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  kicker: { color: colors.gold, fontSize: 11, letterSpacing: 1.7, fontFamily: fonts.extraBold },
+  title: { color: "#FFFFFF", fontSize: 34, lineHeight: 38, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
+  section: { gap: 14 },
+  appointmentItem: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 8 },
+  appointmentNumber: { color: colors.gold, fontSize: 11, letterSpacing: 1, fontFamily: fonts.extraBold },
   appointmentHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
   appointmentTitle: { flex: 1, color: colors.text, fontSize: 15, fontFamily: fonts.bold },
   personText: { color: colors.textSecondary, fontSize: 12, fontFamily: fonts.medium },
   reasonText: { color: colors.text, fontSize: 13, lineHeight: 19, fontFamily: fonts.regular },
-  textArea: { minHeight: 82, borderRadius: 16, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.background, color: colors.text, padding: 12, fontSize: 14, fontFamily: fonts.regular },
+  textArea: { minHeight: 82, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, color: colors.text, padding: 12, fontSize: 14, fontFamily: fonts.regular },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  actionButton: { minHeight: 42, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray, paddingHorizontal: 12 },
+  actionButton: { minHeight: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray, paddingHorizontal: 14 },
   acceptButton: { backgroundColor: "#22C55E" },
   rejectButton: { backgroundColor: colors.danger },
   actionText: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.black },

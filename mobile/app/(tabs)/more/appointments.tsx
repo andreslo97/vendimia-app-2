@@ -129,12 +129,17 @@ export default function AppointmentsScreen() {
         </Pressable>
 
         <View style={styles.header}>
+          <View style={styles.headerIcon}><Ionicons name="calendar-outline" color={colors.gold} size={25} /></View>
+          <Text style={styles.kicker}>ACOMPAÑAMIENTO PASTORAL</Text>
           <Text style={styles.title}>Cita con el pastor</Text>
           <Text style={styles.subtitle}>Solicita una reunión pastoral y consulta el estado de tus solicitudes.</Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Nueva solicitud</Text>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionNumber}>01</Text>
+            <Text style={styles.sectionTitle}>Nueva solicitud</Text>
+          </View>
           <View style={styles.row}>
             <Pressable onPress={() => setPickerMode("date")} style={[styles.inputWrap, styles.flex]}>
               <Ionicons name="calendar" color={colors.gold} size={20} />
@@ -163,7 +168,10 @@ export default function AppointmentsScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Mis solicitudes</Text>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionNumber}>02</Text>
+            <Text style={styles.sectionTitle}>Mis solicitudes</Text>
+          </View>
           {loading ? (
             <ActivityIndicator color={colors.gold} />
           ) : appointments.length ? (
@@ -189,21 +197,25 @@ export default function AppointmentsScreen() {
 const createStyles = (colors: AppColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, gap: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold },
-  header: { gap: 6 },
-  title: { color: colors.text, fontSize: 30, fontFamily: fonts.black },
-  subtitle: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
-  section: { borderRadius: 18, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.gold, padding: 16, gap: 12 },
+  backButton: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
+  header: { borderRadius: 28, backgroundColor: "#242422", padding: 24, gap: 7 },
+  headerIcon: { width: 48, height: 48, borderRadius: 18, backgroundColor: "#343431", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  kicker: { color: colors.gold, fontSize: 11, letterSpacing: 1.7, fontFamily: fonts.extraBold },
+  title: { color: "#FFFFFF", fontSize: 35, lineHeight: 39, fontFamily: fonts.black },
+  subtitle: { color: "#D6D2C8", fontSize: 15, lineHeight: 22, fontFamily: fonts.regular },
+  section: { borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 14 },
+  sectionHeading: { flexDirection: "row", alignItems: "center", gap: 12 },
+  sectionNumber: { color: colors.gold, fontSize: 12, fontFamily: fonts.extraBold },
   sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
   row: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
-  inputWrap: { minHeight: 54, borderRadius: 14, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
+  inputWrap: { minHeight: 54, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
   timeInput: { width: 128 },
   input: { flex: 1, minHeight: 54, color: colors.text, fontSize: 15, fontFamily: fonts.regular },
   pickerText: { flex: 1, color: colors.text, fontSize: 15, fontFamily: fonts.regular },
   placeholderText: { color: colors.textSecondary },
   textArea: { minHeight: 110, paddingTop: 14 },
-  button: { minHeight: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold },
+  button: { minHeight: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold },
   buttonPressed: { opacity: 0.88 },
   buttonDisabled: { opacity: 0.7 },
   buttonText: { color: "#FFFFFF", fontSize: 15, fontFamily: fonts.black },
