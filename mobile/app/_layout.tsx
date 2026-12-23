@@ -15,6 +15,7 @@ import { ActivityIndicator, Text, TextInput, useColorScheme, View } from "react-
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider } from "@/hooks/use-auth";
+import { AmbientBackground } from "@/components/AmbientBackground";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { darkColors, lightColors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
@@ -70,6 +71,7 @@ function AppLayout() {
         <StatusBar style={resolvedTheme === "dark" ? "light" : "dark"} />
         <NotificationNavigation />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: themeColors.background } }} />
+        <AmbientBackground />
         <FloatingWhatsApp />
       </View>
     </AuthProvider>

@@ -33,9 +33,9 @@ const modernQuickIcon = (label?: string | null): keyof typeof Ionicons.glyphMap 
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { colors, resolvedTheme } = useTheme();
   const { profile } = useAuth();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(() => createStyles(colors, resolvedTheme), [colors, resolvedTheme]);
   const [data, setData] = useState<HomeData | null>(null);
   const [churchInfo, setChurchInfo] = useState<ChurchInfo | null>(null);
   const [locations, setLocations] = useState<ChurchLocation[]>([]);
@@ -116,22 +116,25 @@ export default function HomeScreen() {
       <View style={[styles.brandBar, { marginTop: -(insets.top + 16), paddingTop: insets.top + 8 }]}>
         <View pointerEvents="none" style={styles.brandGlowLarge} />
         <View pointerEvents="none" style={styles.brandGlowSmall} />
-        <View style={styles.brandLogoShell}>
-          <Image source={data?.header?.image_url ? { uri: data.header.image_url } : vendimiaLogo} style={styles.brandLogo} />
-        </View>
-        <View style={styles.brandCopy}>
-          <View style={styles.brandTitleRow}>
-            {data?.header?.app_label ? <Text style={styles.brandName}>{data.header.app_label}</Text> : null}
-            <View style={styles.brandLiveDot} />
+        <View style={styles.brandIdentity}>
+          <View style={styles.brandLogoShell}>
+            <Image source={data?.header?.image_url ? { uri: data.header.image_url } : vendimiaLogo} style={styles.brandLogo} />
           </View>
-          {data?.header?.title ? <Text style={styles.brandChurch}>{data.header.title}</Text> : null}
-          {data?.header?.subtitle ? (
-            <View style={styles.brandCommunityPill}>
-              <Ionicons name="people" color="#FFFFFF" size={11} />
-              <Text numberOfLines={1} style={styles.brandCommunityText}>{data.header.subtitle.toUpperCase()}</Text>
+          <View style={styles.brandCopy}>
+            <View style={styles.brandTitleRow}>
+              {data?.header?.app_label ? <Text style={styles.brandName}>{data.header.app_label}</Text> : null}
+              <View style={styles.brandLiveDot} />
             </View>
-          ) : null}
+            {data?.header?.title ? <Text style={styles.brandChurch}>{data.header.title}</Text> : null}
+          </View>
         </View>
+        {data?.header?.subtitle ? (
+          <View style={styles.brandCommunityPill}>
+            <Ionicons name="people" color={resolvedTheme === "dark" ? "#FFFFFF" : colors.gold} size={11} />
+            <Text adjustsFontSizeToFit minimumFontScale={0.55} numberOfLines={1} style={styles.brandCommunityText}>{data.header.subtitle.toUpperCase()}</Text>
+          </View>
+        ) : null}
+        {data?.songPreview ? <HomeSongPreview song={data.songPreview} /> : null}
       </View>
 
       <View style={styles.heroHeader}>
@@ -167,7 +170,7 @@ export default function HomeScreen() {
               <Ionicons color="#FFFFFF" name="arrow-forward" size={16} />
             </Pressable>
             <Pressable onPress={() => router.push("/(tabs)/more/visit" as never)} style={styles.identitySecondary}>
-              <Ionicons color="#FFFFFF" name="location-outline" size={16} />
+              <Ionicons color={resolvedTheme === "dark" ? "#FFFFFF" : colors.text} name="location-outline" size={16} />
               <Text style={styles.identitySecondaryText}>Planifica tu visita</Text>
             </Pressable>
           </View>
@@ -224,7 +227,7 @@ export default function HomeScreen() {
 
       <View style={styles.firstVisitCard}>
         <View style={styles.firstVisitTop}>
-          <View style={styles.firstVisitIcon}><Ionicons color="#FFFFFF" name="heart-outline" size={20} /></View>
+          <View style={styles.firstVisitIcon}><Ionicons color={resolvedTheme === "dark" ? "#FFFFFF" : colors.gold} name="heart-outline" size={20} /></View>
           <View style={styles.firstVisitHeading}>
             <Text style={styles.firstVisitKicker}>¿ES TU PRIMERA VEZ?</Text>
             <Text style={styles.firstVisitTitle}>Bienvenido a casa.</Text>
@@ -245,35 +248,36 @@ export default function HomeScreen() {
         </View>
         <Pressable onPress={() => router.push("/(tabs)/more/visit" as never)} style={styles.firstVisitButton}>
           <Text style={styles.firstVisitButtonText}>Planifica tu visita</Text>
-          <Ionicons color="#292927" name="arrow-forward" size={17} />
+          <Ionicons color={resolvedTheme === "dark" ? "#292927" : "#FFFFFF"} name="arrow-forward" size={17} />
         </Pressable>
       </View>
 
       {banner ? (
-        <ImageBackground source={banner.image_url ? { uri: banner.image_url } : undefined} resizeMode="cover" style={[styles.featureCard, { backgroundColor: banner.background_color ?? colors.cardDark }]}>
-          <View style={styles.featureScrim} />
-          <View style={styles.featureContent}>
-            <View style={styles.featureTop}>
-              <Text style={styles.featureKicker}>ESTA SEMANA</Text>
-              {banner.badge_text ? (
-                <View style={[styles.badge, { backgroundColor: "rgba(0,0,0,0.32)" }]}>
-                  <Text style={styles.badgeText}>{banner.badge_text}</Text>
-                </View>
+        <View style={styles.featureFrame}>
+          <ImageBackground source={banner.image_url ? { uri: banner.image_url } : undefined} resizeMode="cover" style={[styles.featureCard, { backgroundColor: banner.background_color ?? colors.cardDark }]}>
+            <View style={styles.featureScrim} />
+            <View style={styles.featureContent}>
+              <View style={styles.featureTop}>
+                <Text style={styles.featureKicker}>ESTA SEMANA</Text>
+                {banner.badge_text ? (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{banner.badge_text}</Text>
+                  </View>
+                ) : null}
+              </View>
+              {banner.title ? <Text style={styles.featureTitle}>{banner.title}</Text> : null}
+              {banner.subtitle ? <Text style={styles.featureSubtitle}>{banner.subtitle}</Text> : null}
+              {banner.button_text && banner.button_route ? (
+                <Pressable onPress={() => router.push(banner.button_route as never)} style={[styles.featureButton, { backgroundColor: banner.accent_color ?? colors.gold }]}>
+                  <Text style={styles.featureButtonText}>{banner.button_text}</Text>
+                  <Ionicons name="arrow-forward" color="#FFFFFF" size={17} />
+                </Pressable>
               ) : null}
             </View>
-            {banner.title ? <Text style={styles.featureTitle}>{banner.title}</Text> : null}
-            {banner.subtitle ? <Text style={styles.featureSubtitle}>{banner.subtitle}</Text> : null}
-            {banner.button_text && banner.button_route ? (
-              <Pressable onPress={() => router.push(banner.button_route as never)} style={[styles.featureButton, { backgroundColor: banner.accent_color ?? colors.gold }]}>
-                <Text style={styles.featureButtonText}>{banner.button_text}</Text>
-                <Ionicons name="arrow-forward" color="#FFFFFF" size={17} />
-              </Pressable>
-            ) : null}
-          </View>
-        </ImageBackground>
+          </ImageBackground>
+        </View>
       ) : null}
 
-      {data?.songPreview ? <HomeSongPreview song={data.songPreview} /> : null}
 
       {quickSection && data?.quickLinks.length ? (
         <View style={styles.section}>
@@ -379,34 +383,35 @@ export default function HomeScreen() {
   );
 }
 
-const createStyles = (colors: AppColors) => StyleSheet.create({
+const createStyles = (colors: AppColors, mode: "light" | "dark") => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   content: { paddingHorizontal: 18, gap: 22 },
-  brandBar: { marginHorizontal: -18, minHeight: 126, paddingHorizontal: 20, paddingBottom: 17, flexDirection: "row", alignItems: "flex-end", gap: 12, backgroundColor: "#292927", borderBottomLeftRadius: 30, borderBottomRightRadius: 30, overflow: "hidden", shadowColor: "#000000", shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
-  brandGlowLarge: { position: "absolute", width: 190, height: 190, borderRadius: 95, backgroundColor: "rgba(255,255,255,0.12)", top: -105, right: -48 },
+  brandBar: { marginHorizontal: -18, minHeight: 126, paddingHorizontal: 20, paddingBottom: 17, gap: 12, backgroundColor: mode === "dark" ? "#292927" : colors.cardDark, borderBottomLeftRadius: 30, borderBottomRightRadius: 30, overflow: "hidden", shadowColor: "#000000", shadowOpacity: mode === "dark" ? 0.18 : 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
+  brandIdentity: { flexDirection: "row", alignItems: "center", gap: 12 },
+  brandGlowLarge: { position: "absolute", width: 190, height: 190, borderRadius: 95, backgroundColor: mode === "dark" ? "rgba(255,255,255,0.12)" : colors.orangeSoft, top: -105, right: -48 },
   brandGlowSmall: { position: "absolute", width: 90, height: 90, borderRadius: 45, backgroundColor: "rgba(122,45,0,0.10)", bottom: -46, left: 66 },
-  brandLogoShell: { width: 62, height: 62, borderRadius: 20, padding: 4, alignSelf: "center", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.9)", shadowColor: "#8E3000", shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
+  brandLogoShell: { width: 62, height: 62, borderRadius: 20, padding: 4, alignSelf: "center", alignItems: "center", justifyContent: "center", backgroundColor: mode === "dark" ? "rgba(255,255,255,0.16)" : "#FFFFFF", borderWidth: 1.5, borderColor: mode === "dark" ? "rgba(255,255,255,0.9)" : colors.line, shadowColor: "#8E3000", shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
   brandLogo: { width: 50, height: 50, borderRadius: 15, resizeMode: "cover" },
   brandCopy: { flex: 1, paddingBottom: 1, gap: 1 },
   brandTitleRow: { flexDirection: "row", alignItems: "center", gap: 7 },
-  brandName: { color: "#FFFFFF", fontSize: 24, lineHeight: 28, fontFamily: fonts.black, letterSpacing: -0.5 },
+  brandName: { color: mode === "dark" ? "#FFFFFF" : colors.text, fontSize: 24, lineHeight: 28, fontFamily: fonts.black, letterSpacing: -0.5 },
   brandLiveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#FFE3A1", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.7)" },
-  brandChurch: { color: "rgba(255,255,255,0.94)", fontSize: 10, lineHeight: 14, fontFamily: fonts.medium },
-  brandCommunityPill: { marginTop: 5, alignSelf: "flex-start", minHeight: 22, paddingHorizontal: 8, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(93,31,0,0.18)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)" },
-  brandCommunityText: { color: "#FFFFFF", fontSize: 7, letterSpacing: 0.65, fontFamily: fonts.extraBold },
+  brandChurch: { color: mode === "dark" ? "rgba(255,255,255,0.94)" : colors.textSecondary, fontSize: 10, lineHeight: 14, fontFamily: fonts.medium },
+  brandCommunityPill: { justifyContent: "center", minHeight: 22, paddingHorizontal: 8, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: mode === "dark" ? "rgba(93,31,0,0.18)" : colors.orangeSoft, borderWidth: 1, borderColor: mode === "dark" ? "rgba(255,255,255,0.18)" : colors.line },
+  brandCommunityText: { color: mode === "dark" ? "#FFFFFF" : colors.text, flexShrink: 1, fontSize: 10, letterSpacing: 0, fontFamily: fonts.extraBold },
   identityCard: { minHeight: 330, marginTop: 2, marginHorizontal: -2, borderRadius: 30, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.cardGray, borderWidth: 1, borderColor: colors.line },
   identityImage: { borderRadius: 29 },
-  identityScrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(20,19,17,0.63)" },
+  identityScrim: { ...StyleSheet.absoluteFill, backgroundColor: mode === "dark" ? "rgba(20,19,17,0.63)" : "rgba(251,250,246,0.88)" },
   identityContent: { padding: 24, gap: 10 },
-  identityKicker: { color: "#FF9A55", fontSize: 10, letterSpacing: 1.45, fontFamily: fonts.extraBold },
-  identityTitle: { maxWidth: "94%", color: "#FFFFFF", fontSize: 38, lineHeight: 41, letterSpacing: -1.4, fontFamily: fonts.black },
-  identityBody: { maxWidth: "94%", color: "rgba(255,255,255,0.86)", fontSize: 13, lineHeight: 20, fontFamily: fonts.medium },
+  identityKicker: { color: colors.gold, fontSize: 10, letterSpacing: 1.45, fontFamily: fonts.extraBold },
+  identityTitle: { maxWidth: "94%", color: mode === "dark" ? "#FFFFFF" : colors.text, fontSize: 38, lineHeight: 41, letterSpacing: -1.4, fontFamily: fonts.black },
+  identityBody: { maxWidth: "94%", color: mode === "dark" ? "rgba(255,255,255,0.86)" : colors.textSecondary, fontSize: 13, lineHeight: 20, fontFamily: fonts.medium },
   identityActions: { flexDirection: "row", flexWrap: "wrap", gap: 9, marginTop: 5 },
   identityPrimary: { minHeight: 44, paddingHorizontal: 17, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.gold },
   identityPrimaryText: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.extraBold },
-  identitySecondary: { minHeight: 44, paddingHorizontal: 15, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderColor: "rgba(255,255,255,0.72)", backgroundColor: "rgba(0,0,0,0.18)" },
-  identitySecondaryText: { color: "#FFFFFF", fontSize: 11, fontFamily: fonts.bold },
+  identitySecondary: { minHeight: 44, paddingHorizontal: 15, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderColor: mode === "dark" ? "rgba(255,255,255,0.72)" : colors.line, backgroundColor: mode === "dark" ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.70)" },
+  identitySecondaryText: { color: mode === "dark" ? "#FFFFFF" : colors.text, fontSize: 11, fontFamily: fonts.bold },
   identityPillarRail: { gap: 10, paddingRight: 18 },
   identityPillarCard: { width: 235, minHeight: 210, padding: 17, borderRadius: 23, gap: 10, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line },
   identityPillarTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
@@ -425,17 +430,18 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   brand: { width: "100%", color: colors.text, fontSize: 29, fontFamily: fonts.black, letterSpacing: 0, textAlign: "center" },
   welcome: { color: colors.text, fontSize: 25, lineHeight: 29, fontFamily: fonts.black, letterSpacing: -0.7 },
   subtitle: { width: "100%", color: colors.textSecondary, fontSize: 15, fontFamily: fonts.regular, textAlign: "center", lineHeight: 21 },
-  featureCard: { minHeight: 205, borderRadius: 28, padding: 20, overflow: "hidden", borderWidth: 2, borderColor: colors.line, justifyContent: "space-between", shadowColor: colors.gold, shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 5 },
-  featureScrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.66)" },
+  featureFrame: { borderRadius: 28, padding: 1, backgroundColor: colors.line, overflow: "hidden" },
+  featureCard: { minHeight: 205, borderRadius: 27, padding: 20, overflow: "hidden", justifyContent: "space-between" },
+  featureScrim: { ...StyleSheet.absoluteFill, backgroundColor: mode === "dark" ? "rgba(0,0,0,0.66)" : "rgba(251,250,246,0.88)" },
   featureContent: { flex: 1, justifyContent: "space-between" },
   featureTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  featureKicker: { color: "#FFFFFF", fontSize: 10, letterSpacing: 1.2, fontFamily: fonts.extraBold },
+  featureKicker: { color: mode === "dark" ? "#FFFFFF" : colors.gold, fontSize: 10, letterSpacing: 1.2, fontFamily: fonts.extraBold },
   featureIcon: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   featureLogoImage: { width: 46, height: 46, resizeMode: "cover" },
-  badge: { borderRadius: 999, paddingHorizontal: 12, minHeight: 26, justifyContent: "center" },
-  badgeText: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.bold },
-  featureTitle: { color: "#FFFFFF", fontSize: 30, lineHeight: 33, fontFamily: fonts.black, maxWidth: "82%" },
-  featureSubtitle: { color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 20, fontFamily: fonts.medium, maxWidth: "76%" },
+  badge: { borderRadius: 999, paddingHorizontal: 12, minHeight: 26, justifyContent: "center", backgroundColor: mode === "dark" ? "rgba(0,0,0,0.32)" : colors.orangeSoft },
+  badgeText: { color: mode === "dark" ? "#FFFFFF" : colors.text, fontSize: 12, fontFamily: fonts.bold },
+  featureTitle: { color: mode === "dark" ? "#FFFFFF" : colors.text, fontSize: 30, lineHeight: 33, fontFamily: fonts.black, maxWidth: "82%" },
+  featureSubtitle: { color: mode === "dark" ? "rgba(255,255,255,0.92)" : colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: fonts.medium, maxWidth: "76%" },
   featureButton: { minHeight: 42, borderRadius: 999, alignSelf: "flex-end", paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 8 },
   featureButtonText: { color: "#FFFFFF", fontSize: 13, fontFamily: fonts.extraBold },
   section: { gap: 12 },
@@ -453,24 +459,24 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   locationName: { color: colors.text, fontSize: 15, fontFamily: fonts.extraBold },
   locationCity: { color: colors.textSecondary, fontSize: 11, fontFamily: fonts.medium },
   locationTime: { color: colors.gold, fontSize: 10, lineHeight: 14, fontFamily: fonts.bold },
-  firstVisitCard: { padding: 21, gap: 15, borderRadius: 27, backgroundColor: "#292927", overflow: "hidden" },
+  firstVisitCard: { padding: 21, gap: 15, borderRadius: 27, backgroundColor: mode === "dark" ? "#292927" : colors.cardDark, borderWidth: 1, borderColor: colors.line, overflow: "hidden" },
   firstVisitTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  firstVisitIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.gold },
+  firstVisitIcon: { width: 44, height: 44, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: mode === "dark" ? colors.gold : colors.orangeSoft },
   firstVisitHeading: { flex: 1, gap: 2 },
   firstVisitKicker: { color: "#FF9A55", fontSize: 9, letterSpacing: 1.1, fontFamily: fonts.extraBold },
-  firstVisitTitle: { color: "#FFFFFF", fontSize: 23, letterSpacing: -0.6, fontFamily: fonts.black },
-  firstVisitBody: { color: "rgba(255,255,255,0.76)", fontSize: 12, lineHeight: 19, fontFamily: fonts.medium },
-  firstVisitSteps: { gap: 0, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.14)" },
-  firstVisitStep: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.14)" },
+  firstVisitTitle: { color: mode === "dark" ? "#FFFFFF" : colors.text, fontSize: 23, letterSpacing: -0.6, fontFamily: fonts.black },
+  firstVisitBody: { color: mode === "dark" ? "rgba(255,255,255,0.76)" : colors.textSecondary, fontSize: 12, lineHeight: 19, fontFamily: fonts.medium },
+  firstVisitSteps: { gap: 0, borderTopWidth: 1, borderTopColor: mode === "dark" ? "rgba(255,255,255,0.14)" : colors.line },
+  firstVisitStep: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: mode === "dark" ? "rgba(255,255,255,0.14)" : colors.line },
   firstVisitNumber: { width: 28, color: colors.gold, fontSize: 10, fontFamily: fonts.black },
-  firstVisitLabel: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.bold },
-  firstVisitButton: { minHeight: 44, paddingHorizontal: 17, alignSelf: "flex-start", borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#FFFFFF" },
-  firstVisitButtonText: { color: "#292927", fontSize: 11, fontFamily: fonts.extraBold },
+  firstVisitLabel: { color: mode === "dark" ? "#FFFFFF" : colors.text, fontSize: 12, fontFamily: fonts.bold },
+  firstVisitButton: { minHeight: 44, paddingHorizontal: 17, alignSelf: "flex-start", borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: mode === "dark" ? "#FFFFFF" : colors.gold },
+  firstVisitButtonText: { color: mode === "dark" ? "#292927" : "#FFFFFF", fontSize: 11, fontFamily: fonts.extraBold },
   quickGrid: { flexDirection: "row", gap: 10 },
-  quickCard: { flex: 1, minHeight: 116, borderRadius: 24, alignItems: "center", justifyContent: "center", gap: 10, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.cardDark, paddingHorizontal: 6, shadowColor: colors.gold, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
+  quickCard: { flex: 1, minHeight: 116, borderRadius: 24, alignItems: "center", justifyContent: "center", gap: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardDark, paddingHorizontal: 6 },
   quickIconShell: { width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.orangeSoft },
   quickText: { color: colors.text, fontSize: 12, fontFamily: fonts.bold, maxWidth: "100%" },
-  devotionalCard: { minHeight: 96, borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1.5, borderColor: colors.line, padding: 16, flexDirection: "row", alignItems: "center", gap: 13 },
+  devotionalCard: { minHeight: 96, borderRadius: 22, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 16, flexDirection: "row", alignItems: "center", gap: 13 },
   cardPressed: { opacity: 0.86 },
   devotionalIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
   devotionalContent: { flex: 1, gap: 4 },
@@ -478,7 +484,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   devotionalVerse: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: fonts.medium },
   eventGrid: { flexDirection: "row", gap: 12 },
   eventPressable: { flex: 1 },
-  eventCard: { flex: 1, minHeight: 190, borderRadius: 22, padding: 14, overflow: "hidden", borderWidth: 2, borderColor: colors.line, justifyContent: "space-between" },
+  eventCard: { flex: 1, minHeight: 190, borderRadius: 22, padding: 14, overflow: "hidden", borderWidth: 1, borderColor: colors.line, justifyContent: "space-between" },
   eventScrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.58)" },
   eventContent: { flex: 1, justifyContent: "space-between" },
   datePill: { alignSelf: "flex-start", borderRadius: 8, backgroundColor: colors.text, paddingHorizontal: 8, minHeight: 26, flexDirection: "row", alignItems: "center", gap: 5 },
@@ -489,13 +495,13 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   liveMediaBadge: { position: "absolute", top: 10, left: 14, minHeight: 22, paddingHorizontal: 8, borderRadius: 999, flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(0,0,0,0.22)" },
   liveMediaDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#FFFFFF" }, liveMediaBadgeText: { color: "#FFFFFF", fontSize: 8, letterSpacing: 0.8, fontFamily: fonts.black }, liveMediaCopy: { flex: 1, gap: 3, paddingTop: 20 }, liveMediaTitle: { color: "#FFFFFF", fontSize: 16, fontFamily: fonts.extraBold }, liveMediaSubtitle: { color: "rgba(255,255,255,0.82)", fontSize: 10, lineHeight: 15, fontFamily: fonts.medium },
   sermonRail: { gap: 10, paddingRight: 18 }, sermonCard: { width: 175, minHeight: 180, padding: 9, borderRadius: 21, gap: 7, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line }, sermonImage: { width: "100%", height: 100, borderRadius: 14, resizeMode: "cover" }, sermonFallback: { width: "100%", height: 100, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardGray }, sermonTitle: { color: colors.text, fontSize: 12, lineHeight: 16, fontFamily: fonts.extraBold }, sermonSpeaker: { color: colors.textSecondary, fontSize: 9, fontFamily: fonts.medium },
-  wordCard: { minHeight: 210, borderRadius: 26, overflow: "hidden", borderWidth: 2, borderColor: colors.line, backgroundColor: colors.cardGray },
+  wordCard: { minHeight: 210, borderRadius: 26, overflow: "hidden", borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cardGray },
   wordImage: { borderRadius: 24 },
-  wordScrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.72)" },
+  wordScrim: { ...StyleSheet.absoluteFill, backgroundColor: mode === "dark" ? "rgba(0,0,0,0.72)" : "rgba(251,250,246,0.90)" },
   wordContent: { flex: 1, padding: 20, gap: 10, justifyContent: "center" },
   wordLabel: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(255,98,15,0.9)", borderRadius: 999, paddingHorizontal: 10, minHeight: 28 },
   wordLabelText: { color: "#FFFFFF", fontSize: 9, letterSpacing: 0.8, fontFamily: fonts.extraBold },
-  quote: { color: "#FFFFFF", fontSize: 18, fontFamily: fonts.semiBold, lineHeight: 27 },
-  reference: { color: "#FFB05B", fontSize: 13, fontFamily: fonts.extraBold },
-  body: { color: "rgba(255,255,255,0.84)", fontSize: 13, lineHeight: 20 }
+  quote: { color: mode === "dark" ? "#FFFFFF" : colors.text, fontSize: 18, fontFamily: fonts.semiBold, lineHeight: 27 },
+  reference: { color: colors.gold, fontSize: 13, fontFamily: fonts.extraBold },
+  body: { color: mode === "dark" ? "rgba(255,255,255,0.84)" : colors.textSecondary, fontSize: 13, lineHeight: 20 }
 });

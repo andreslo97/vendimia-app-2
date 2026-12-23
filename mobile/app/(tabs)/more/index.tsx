@@ -17,6 +17,17 @@ import { fonts } from "@/theme/fonts";
 import { useTheme } from "@/theme/theme";
 
 const PRIVACY_POLICY_URL = "https://andreslo97.github.io/iglesia-vendimia-privacy/";
+
+type MenuGroup = {
+  title: string;
+  rows: {
+    title: string | null | undefined;
+    icon: keyof typeof Ionicons.glyphMap;
+    action: () => void;
+    external?: boolean;
+  }[];
+};
+
 export default function MoreScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -93,155 +104,56 @@ export default function MoreScreen() {
         </View>
       </View>
 
-      <View style={styles.sectionHeading}>
-        <Text style={styles.sectionKicker}>CONECTA Y PARTICIPA</Text>
-        <Text style={styles.sectionTitle}>Servicios para ti</Text>
-      </View>
+      {([
+          { title: "Mi cuenta", rows: [
+            { title: "Perfil y cuenta", icon: "person-circle-outline", action: () => router.push("/(tabs)/more/profile" as never) },
+          ] },
+          { title: "Iglesia", rows: [
+            { title: "Información", icon: "information-circle-outline", action: () => router.push("/(tabs)/more/info" as never) },
+            { title: "Prédicas y transmisión", icon: "play-circle-outline", action: () => router.push("/(tabs)/more/sermons" as never) },
+            { title: "Planifica tu visita", icon: "heart-outline", action: () => router.push("/(tabs)/more/visit" as never) },
+            { title: locationsHeader?.menu_title, icon: "location-outline", action: () => router.push("/(tabs)/more/locations" as never) },
+          ] },
+          { title: "Comunidad", rows: [
+            { title: scheduleHeader?.menu_title, icon: "calendar-number-outline", action: () => router.push("/(tabs)/more/leadership-schedule" as never) },
+            { title: songsHeader?.menu_title, icon: "musical-notes-outline", action: () => router.push("/(tabs)/more/weekly-songs" as never) },
+            { title: groupContactsHeader?.menu_title, icon: "people-outline", action: () => router.push("/(tabs)/more/group-contacts" as never) },
+            { title: givingAccount?.menu_title, icon: "qr-code-outline", action: () => router.push("/(tabs)/more/giving" as never) },
+            { title: "Cita con el pastor", icon: "chatbubbles-outline", action: () => router.push("/(tabs)/more/appointments" as never) },
+          ] },
+          { title: "Gestión", rows: [
+            { title: profile?.can_manage_appointments ? "Responder citas" : null, icon: "checkmark-done-circle-outline", action: () => router.push("/(tabs)/more/appointment-responses" as never) },
+            { title: profile?.role === "super_admin" ? "Panel admin" : null, icon: "settings-outline", action: () => router.push("/(tabs)/more/admin" as never) },
+          ] },
+          { title: "Privacidad", rows: [
+            { title: "Política de privacidad", icon: "shield-checkmark-outline", action: () => Linking.openURL(PRIVACY_POLICY_URL), external: true },
+          ] },
+      ] satisfies MenuGroup[]).map(({ title, rows }: MenuGroup) => {
+        const visibleRows = rows.filter((row) => row.title);
+        if (!visibleRows.length) return null;
 
-      <Pressable onPress={() => router.push("/(tabs)/more/profile" as never)} style={styles.menuItem}>
-        <View style={styles.menuIcon}>
-          <Ionicons name="person-circle" color={colors.gold} size={24} />
-        </View>
-        <View style={styles.flex}>
-          <Text style={styles.menuTitle}>Perfil y cuenta</Text>
-        </View>
-        <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-      </Pressable>
-
-      <Pressable onPress={() => router.push("/(tabs)/more/info" as never)} style={styles.menuItem}>
-        <View style={styles.menuIcon}>
-          <Ionicons name="information-circle" color={colors.gold} size={24} />
-        </View>
-        <View style={styles.flex}>
-          <Text style={styles.menuTitle}>Información</Text>
-        </View>
-        <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-      </Pressable>
-
-      <Pressable onPress={() => router.push("/(tabs)/more/sermons" as never)} style={styles.menuItem}>
-        <View style={styles.menuIcon}>
-          <Ionicons name="play-circle" color={colors.gold} size={24} />
-        </View>
-        <View style={styles.flex}>
-          <Text style={styles.menuTitle}>Prédicas y transmisión</Text>
-        </View>
-        <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-      </Pressable>
-
-      <Pressable onPress={() => router.push("/(tabs)/more/visit" as never)} style={styles.menuItem}>
-        <View style={styles.menuIcon}>
-          <Ionicons name="heart" color={colors.gold} size={24} />
-        </View>
-        <View style={styles.flex}>
-          <Text style={styles.menuTitle}>Planifica tu visita</Text>
-        </View>
-        <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-      </Pressable>
-
-      {scheduleHeader?.menu_title ? (
-        <Pressable onPress={() => router.push("/(tabs)/more/leadership-schedule" as never)} style={styles.menuItem}>
-          <View style={styles.menuIcon}>
-            <Ionicons name="calendar-number" color={colors.gold} size={24} />
+        return (
+          <View key={title} style={styles.menuGroup}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
+            <View style={styles.menuCard}>
+              {visibleRows.map((row, index) => (
+                <Pressable
+                  accessibilityRole={row.external ? "link" : "button"}
+                  key={row.icon}
+                  onPress={row.action}
+                  style={({ pressed }) => [styles.menuItem, index > 0 && styles.menuDivider, pressed && styles.menuPressed]}
+                >
+                  <View style={styles.menuIcon}>
+                    <Ionicons name={row.icon} color={colors.amber} size={21} />
+                  </View>
+                  <Text style={styles.menuTitle}>{row.title}</Text>
+                  <Ionicons name={row.external ? "open-outline" : "chevron-forward"} color={colors.textSecondary} size={17} />
+                </Pressable>
+              ))}
+            </View>
           </View>
-          <View style={styles.flex}>
-            <Text style={styles.menuTitle}>{scheduleHeader.menu_title}</Text>
-          </View>
-          <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-        </Pressable>
-      ) : null}
-
-      {songsHeader?.menu_title ? (
-        <Pressable onPress={() => router.push("/(tabs)/more/weekly-songs" as never)} style={styles.menuItem}>
-          <View style={styles.menuIcon}>
-            <Ionicons name="musical-notes" color={colors.gold} size={24} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.menuTitle}>{songsHeader.menu_title}</Text>
-          </View>
-          <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-        </Pressable>
-      ) : null}
-
-      {locationsHeader?.menu_title ? (
-        <Pressable onPress={() => router.push("/(tabs)/more/locations" as never)} style={styles.menuItem}>
-          <View style={styles.menuIcon}>
-            <Ionicons name="location" color={colors.gold} size={24} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.menuTitle}>{locationsHeader.menu_title}</Text>
-          </View>
-          <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-        </Pressable>
-      ) : null}
-
-      {groupContactsHeader?.menu_title ? (
-        <Pressable onPress={() => router.push("/(tabs)/more/group-contacts" as never)} style={styles.menuItem}>
-          <View style={styles.menuIcon}>
-            <Ionicons name="people" color={colors.gold} size={24} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.menuTitle}>{groupContactsHeader.menu_title}</Text>
-          </View>
-          <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-        </Pressable>
-      ) : null}
-
-      {givingAccount?.menu_title ? (
-        <Pressable onPress={() => router.push("/(tabs)/more/giving" as never)} style={styles.menuItem}>
-          <View style={styles.menuIcon}>
-            <Ionicons name="qr-code" color={colors.gold} size={24} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.menuTitle}>{givingAccount.menu_title}</Text>
-          </View>
-          <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-        </Pressable>
-      ) : null}
-
-      <Pressable onPress={() => router.push("/(tabs)/more/appointments" as never)} style={styles.menuItem}>
-        <View style={styles.menuIcon}>
-          <Ionicons name="chatbubbles" color={colors.gold} size={24} />
-        </View>
-        <View style={styles.flex}>
-          <Text style={styles.menuTitle}>Cita con el pastor</Text>
-        </View>
-        <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-      </Pressable>
-
-      {profile?.can_manage_appointments ? (
-        <Pressable onPress={() => router.push("/(tabs)/more/appointment-responses" as never)} style={styles.menuItem}>
-          <View style={styles.menuIcon}>
-            <Ionicons name="checkmark-done-circle" color={colors.gold} size={24} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.menuTitle}>Responder citas</Text>
-          </View>
-          <Ionicons name="chevron-forward" color={colors.textSecondary} size={20} />
-        </Pressable>
-      ) : null}
-
-      {profile?.role === "super_admin" ? (
-        <Pressable onPress={() => router.push("/(tabs)/more/admin" as never)} style={styles.adminItem}>
-          <View style={styles.menuIcon}>
-            <Ionicons name="settings" color="#FFFFFF" size={24} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.adminKicker}>SUPER ADMINISTRADOR</Text>
-            <Text style={styles.adminTitle}>Panel admin</Text>
-          </View>
-          <Ionicons name="arrow-forward" color="#FFFFFF" size={20} />
-        </Pressable>
-      ) : null}
-
-      <Pressable onPress={() => Linking.openURL(PRIVACY_POLICY_URL)} style={styles.menuItem}>
-        <View style={styles.menuIcon}>
-          <Ionicons name="shield-checkmark" color={colors.gold} size={24} />
-        </View>
-        <View style={styles.flex}>
-          <Text style={styles.menuTitle}>Política de privacidad</Text>
-        </View>
-        <Ionicons name="open-outline" color={colors.textSecondary} size={20} />
-      </Pressable>
+        );
+      })}
 
       <SocialMediaFooter />
 
@@ -265,15 +177,14 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   title: { color: "#FFFFFF", fontSize: 22, fontFamily: fonts.extraBold },
   body: { color: "#D6D2C8", fontSize: 13, fontFamily: fonts.regular, marginTop: 4 },
   role: { color: colors.gold, fontSize: 12, fontFamily: fonts.bold, marginTop: 8 },
-  sectionHeading: { gap: 3, marginTop: 6 },
-  sectionKicker: { color: colors.gold, fontSize: 10, letterSpacing: 1.5, fontFamily: fonts.extraBold },
-  sectionTitle: { color: colors.text, fontSize: 25, fontFamily: fonts.black },
-  menuItem: { minHeight: 72, borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 },
-  menuIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" },
-  menuTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
-  adminItem: { minHeight: 82, borderRadius: 22, backgroundColor: "#242422", padding: 15, flexDirection: "row", alignItems: "center", gap: 12 },
-  adminKicker: { color: colors.gold, fontSize: 9, letterSpacing: 1.2, fontFamily: fonts.extraBold },
-  adminTitle: { color: "#FFFFFF", fontSize: 17, fontFamily: fonts.extraBold, marginTop: 3 },
+  menuGroup: { gap: 8, marginTop: 4 },
+  sectionTitle: { color: colors.text, fontSize: 18, fontFamily: fonts.extraBold },
+  menuCard: { borderRadius: 20, backgroundColor: colors.cardDark, borderWidth: 1, borderColor: colors.line, overflow: "hidden" },
+  menuItem: { minHeight: 56, paddingHorizontal: 13, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 12 },
+  menuDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  menuPressed: { backgroundColor: colors.cardGray },
+  menuIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.orangeSoft, alignItems: "center", justifyContent: "center" },
+  menuTitle: { flex: 1, color: colors.text, fontSize: 15, fontFamily: fonts.bold },
   signOut: { minHeight: 54, borderRadius: 27, backgroundColor: colors.gold, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   signOutText: { color: "#FFFFFF", fontSize: 16, fontFamily: fonts.extraBold }
 });
